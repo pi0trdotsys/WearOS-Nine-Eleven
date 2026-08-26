@@ -11,7 +11,12 @@ tools/wff/*.jar
 tools/wff/wff-xsd.zip
 tools/wff/xsd/
 .tmp/
-energy-bridge-phone/libs/*.aar
+
+# Samsung Health Data SDK - proprietary, not redistributable, downloaded
+# manually from a Samsung Developer account. See
+# energy-bridge-companion/libs/README.md. (Stale name fixed: this module
+# used to be called energy-bridge-phone.)
+energy-bridge-companion/libs/*.aar
 
 # Local launch config for previewing the separate wear-os-car-mockups repo
 # in the Browser pane - machine-specific path, not part of this project.

@@ -9,16 +9,21 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.android.gms.wearable.MessageClient;
+import com.google.android.gms.wearable.Node;
 import com.google.android.gms.wearable.PutDataMapRequest;
 import com.google.android.gms.wearable.PutDataRequest;
 import com.google.android.gms.wearable.Wearable;
+
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 public class MainActivity extends Activity {
 
     private static final String TAG = "EnergyBridgeCompanion";
 
     /** Must match EnergyScoreDataListenerService.PATH on the watch side,
-     * or the intent-filter's pathPrefix never matches and nothing arrives. */
+     * or neither delivery path below ever matches on arrival. */
     private static final String PATH = "/nine-eleven/energy-score";
 
     @Override
@@ -52,9 +57,39 @@ public class MainActivity extends Activity {
         setContentView(layout);
     }
 
+    /**
+     * Reads the real score from Samsung Health first; only falls back to
+     * the fixed stub value if that read comes back empty (no .aar yet, no
+     * Developer Mode toggle, permission refused, or genuinely nothing
+     * recorded today - see SamsungEnergyScoreReader's own doc comment).
+     * The status line always says which one actually happened, so a stub
+     * value is never mistaken for a real reading.
+     *
+     * Once a number is in hand, it's sent through two independent Wearable
+     * APIs at once: DataClient (persisted, replicated to every connected
+     * node by the system - already confirmed to succeed against the right
+     * node/path on this phone) and MessageClient (a direct send to one
+     * specific currently-connected node). They are unrelated code paths
+     * through Play Services, so trying both costs nothing and doubles the
+     * chance of working on an OEM combination where one of the two isn't
+     * bridged to third-party listener services.
+     */
     private void syncEnergyScore(TextView statusTextView) {
-        int energyScore = fetchEnergyScoreFromSamsungHealth();
-        Log.d(TAG, "Sending score=" + energyScore + " to path=" + PATH);
+        statusTextView.setText("Odczyt Energy Score z Samsung Health …");
+        SamsungEnergyScoreReader.readLatest(this, score -> runOnUiThread(() -> {
+            boolean real = score != null;
+            int energyScore = real ? score : fetchEnergyScoreFromSamsungHealth();
+            statusTextView.setText((real
+                    ? "Odczytano prawdziwy Energy Score: "
+                    : "Brak prawdziwego odczytu (zob. libs/README.md) - wysyłam wartość testową: ")
+                    + energyScore + "\nWysyłanie …");
+            sendViaDataClient(energyScore, statusTextView);
+            sendViaMessageClient(energyScore, statusTextView);
+        }));
+    }
+
+    private void sendViaDataClient(int energyScore, TextView statusTextView) {
+        Log.d(TAG, "[DataClient] sending score=" + energyScore + " to path=" + PATH);
 
         PutDataMapRequest putDataMapReq = PutDataMapRequest.create(PATH);
         putDataMapReq.getDataMap().putInt("score", energyScore);
@@ -65,24 +100,62 @@ public class MainActivity extends Activity {
 
         Wearable.getDataClient(this).putDataItem(request)
             .addOnSuccessListener(dataItem -> {
-                Log.d(TAG, "putDataItem succeeded: " + dataItem.getUri());
-                statusTextView.setText("Pomyślnie wysłano Energy Score: " + energyScore + " do zegarka!");
-                Toast.makeText(MainActivity.this, "Wysłano: " + energyScore, Toast.LENGTH_SHORT).show();
+                Log.d(TAG, "[DataClient] putDataItem succeeded: " + dataItem.getUri());
+                appendStatus(statusTextView, "DataClient: wysłano (" + dataItem.getUri() + ")");
             })
             .addOnFailureListener(e -> {
-                Log.e(TAG, "putDataItem failed", e);
-                statusTextView.setText("Błąd synchronizacji: " + e.getLocalizedMessage());
+                Log.e(TAG, "[DataClient] putDataItem failed", e);
+                appendStatus(statusTextView, "DataClient: błąd - " + e.getLocalizedMessage());
             });
     }
 
+    private void sendViaMessageClient(int energyScore, TextView statusTextView) {
+        byte[] payload = String.valueOf(energyScore).getBytes(StandardCharsets.UTF_8);
+        MessageClient messageClient = Wearable.getMessageClient(this);
+
+        Wearable.getNodeClient(this).getConnectedNodes()
+            .addOnSuccessListener(nodes -> {
+                Log.d(TAG, "[MessageClient] connected nodes: " + nodes.size());
+                if (nodes.isEmpty()) {
+                    appendStatus(statusTextView, "MessageClient: brak połączonych węzłów");
+                    return;
+                }
+                for (Node node : nodes) {
+                    messageClient.sendMessage(node.getId(), PATH, payload)
+                        .addOnSuccessListener(unused -> {
+                            Log.d(TAG, "[MessageClient] sent to " + node.getDisplayName() + " (" + node.getId() + ")");
+                            appendStatus(statusTextView, "MessageClient: wysłano do " + node.getDisplayName());
+                            Toast.makeText(MainActivity.this, "Wysłano: " + energyScore, Toast.LENGTH_SHORT).show();
+                        })
+                        .addOnFailureListener(e -> {
+                            Log.e(TAG, "[MessageClient] send to " + node.getId() + " failed", e);
+                            appendStatus(statusTextView, "MessageClient: błąd do " + node.getDisplayName()
+                                    + " - " + e.getLocalizedMessage());
+                        });
+                }
+            })
+            .addOnFailureListener(e -> {
+                Log.e(TAG, "[MessageClient] getConnectedNodes failed", e);
+                appendStatus(statusTextView, "MessageClient: nie udało się odczytać węzłów - " + e.getLocalizedMessage());
+            });
+    }
+
+    /** Both send paths report back asynchronously and independently, so
+     * results accumulate as lines rather than overwriting each other. */
+    private void appendStatus(TextView statusTextView, String line) {
+        runOnUiThread(() -> statusTextView.setText(statusTextView.getText() + "\n" + line));
+    }
+
     /**
-     * TODO(real data): this is a stub - it does not read Samsung Health.
-     * Reading Energy Score for real needs the Samsung Health Data SDK
-     * (separate partner license from Samsung) or Health Connect once/if it
-     * exposes an equivalent record type, plus the runtime permission grant
-     * dance on the phone. Until that's wired up, every sync sends this
-     * fixed number, which is fine for exercising the watch-side plumbing
-     * but must not be mistaken for a working integration.
+     * Fallback only - {@link SamsungEnergyScoreReader} is the real path now.
+     * This fires when that read comes back null: no .aar in libs/ yet, no
+     * Developer Mode toggle, permission refused, or nothing recorded today.
+     * Keeping a fixed number here still lets the watch-side plumbing
+     * (DataClient/MessageClient send, EnergyScoreComplicationService,
+     * the complication rendering itself) be exercised and demoed before
+     * the real Samsung Health hookup is fully set up - the status line
+     * always says explicitly which one actually happened, so this is never
+     * mistaken for a real reading.
      */
     private int fetchEnergyScoreFromSamsungHealth() {
         return 85;

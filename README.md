@@ -106,22 +106,65 @@ Po drodze naprawione zostały trzy prawdziwe błędy:
    wcześniejsze dotknięcie trafiało w pustkę, bo przycisku po prostu nie było
    widać.
 
-Mimo tych poprawek dane nie docierają na zegarek. Telefon użyty do testu nie
-ma zainstalowanej żadnej aplikacji „Wear OS by Google" (`pm list packages`
-nie znajduje `com.google.android.wearable.app` ani podobnych) — parowanie z
-Galaxy Watch idzie więc wyłącznie przez most Samsunga (Galaxy Wearable), który
-w tym wypadku potwierdza wysyłkę (`putDataItem` zwraca sukces, z poprawnym ID
-węzła zegarka), ale najwyraźniej nie w pełni przekazuje dyspozycję
-`WearableListenerService` do aplikacji trzecich. To wymaga dalszej
-diagnostyki po stronie parowania telefon↔zegarek (sprawdzić, czy telefon ma
-zainstalowaną i połączoną aplikację Wear OS by Google), nie kolejnych zmian w
-tym kodzie.
+Mimo tych poprawek dane **nie docierały** na zegarek — trzy niezależne próby
+transportu telefon→zegarek, wszystkie z tym samym wynikiem (telefon zgłasza
+sukces, zegarek nie widzi nic):
 
-Poza tym ograniczeniem `fetchEnergyScoreFromSamsungHealth()` w
-`MainActivity.java` to wciąż **zaślepka** zwracająca stałe `85` — czytanie
-prawdziwej wartości z Samsung Health wymaga Samsung Health Data SDK (osobna
-licencja partnerska) lub odpowiednika w Health Connect, plus przejścia przez
-zgody uprawnień na telefonie.
+| Próba | Wynik |
+| --- | --- |
+| A. Zainstalowanie „Wear OS by Google” obok Galaxy Wearable | Zainstalowane, węzeł zegarka widoczny (`getConnectedNodes()` zwraca „Galaxy Watch Ultra”) — **bez zmiany w dostarczaniu** |
+| B. `MessageClient.sendMessage()` jako druga, niezależna ścieżka obok `DataClient.putDataItem()` | Telefon zgłasza sukces do poprawnego węzła (`[MessageClient] sent to Galaxy Watch Ultra`) — **bez zmiany w dostarczaniu** |
+| Weryfikacja bezpośrednia (`run-as` na zegarku) | `shared_prefs/energy_score.xml` nigdy nie powstaje — potwierdzone, że `EnergyScoreDataListenerService` nigdy nie zostaje wywołany, mimo że proces aplikacji żyje i nie jest zamrożony |
+
+Dwie różne, niezależne implementacje Google (DataClient i MessageClient)
+zawiodły identycznie, mimo potwierdzonego sukcesu po stronie telefonu — to
+wskazuje na ograniczenie w zamkniętym moście Samsunga (widoczna w logach
+zegarka usługa `StDataLayerListener`, która obsługuje wyłącznie własne,
+wewnętrzne ścieżki Samsunga), a nie na coś, co da się obejść kolejnym API.
+
+### D. Odczyt lokalnie na zegarku — sprawdzone, nie istnieje
+
+Zbadałem, czy Energy Score da się odczytać bezpośrednio na zegarku, żeby
+ominąć most telefon↔zegarek w ogóle. Źródło:
+[developer.samsung.com/health/data](https://developer.samsung.com/health/data/guide/introduction.html).
+
+**Nie da się.** `EnergyScoreType` istnieje i jest udokumentowany, ale wyłącznie
+w **Samsung Health Data SDK działającym na telefonie** ("available on all
+Samsung smartphones and non-Samsung Android smartphones" — ani słowa o Wear
+OS). Osobne API na zegarek, **Health Services**, obsługuje tylko żywe dane z
+czujników (puls, kroki w trakcie treningu) — nie ma w nim własnego,
+skomponowanego wyniku dnia. To spójne z tym, że Energy Score to własny
+algorytm Samsunga, nie surowy odczyt czujnika. Sprawdziłem też Health
+Connect (Google) jako alternatywę — Energy Score nie jest wśród
+synchronizowanych typów (kroki, sen, tętno, tak; własne wyniki Samsunga, nie).
+
+### Prawdziwy odczyt na telefonie — podłączony, wymaga Twojego kroku
+
+Skoro nie da się ominąć telefonu, podłączyłem prawdziwe źródło zamiast
+zaślepki `85`: **`SamsungEnergyScoreReader.kt`** czyta `EnergyScoreType`
+przez Samsung Health Data SDK (`com.samsung.android.sdk.health.data`) i
+zastępuje starą stałą wartość w `MainActivity.java` — pasek statusu zawsze
+mówi wprost, czy odczytana wartość jest prawdziwa, czy to fallback.
+
+To wymaga jednego ręcznego kroku, którego nie mogę zrobić za Ciebie: SDK
+nie jest zależnością Mavena — Samsung rozprowadza go jako plik `.aar` do
+pobrania z konta Samsung Developer, nierozprowadzalny, więc nie ma go w tym
+repo (`.gitignore`). Pełna instrukcja (konto, pobranie, gdzie wrzucić plik,
+włączenie trybu deweloperskiego w Samsung Health) jest w
+**[energy-bridge-companion/libs/README.md](energy-bridge-companion/libs/README.md)**.
+
+Bez tego pliku `:energy-bridge-companion:compileDebugKotlin` kończy się
+błędem „Unresolved reference” (sprawdzone) — to oczekiwane, nie błąd.
+Weryfikowałem samą logikę (interop Kotlin/Java, budowę zapytania,
+callback) kompilując ją przeciw tymczasowym atrapom o identycznych
+sygnaturach — to się kompiluje czysto; niepewna pozostaje jedna linia
+(dokładna nazwa akcesora do wartości wyniku w `HealthDataPoint`), oznaczona
+komentarzem wprost w kodzie.
+
+**Nawet po podłączeniu prawdziwych danych na telefonie, wciąż nie dotrą one
+na zegarek** — problem opisany wyżej (A/B) jest w transporcie, nie w źródle
+danych. To dwie osobne rzeczy: skąd bierze się liczba, i czy dojdzie do
+zegarka.
 
 ## Temperatura
 
@@ -181,7 +224,15 @@ ekranie *Debugowanie bezprzewodowe*.
 ### Opcjonalnie: mostek Energy Score
 
 Dwa dodatkowe moduły — jeden na zegarek, jeden na telefon (patrz sekcja
-„Energy score” wyżej o ich obecnym, tylko częściowo zweryfikowanym stanie):
+„Energy score” wyżej o ich obecnym, tylko częściowo zweryfikowanym stanie —
+transport telefon→zegarek nie działa na testowanym sprzęcie, niezależnie od
+tego skąd telefon bierze liczbę).
+
+`energy-bridge-companion` wymaga pliku `.aar` Samsung Health Data SDK,
+którego nie ma w tym repo — zobacz
+**[energy-bridge-companion/libs/README.md](energy-bridge-companion/libs/README.md)**
+zanim spróbujesz go zbudować, inaczej dostaniesz błąd kompilacji Kotlina
+(oczekiwany, opisany tam).
 
 ```bash
 ./gradlew :energy-bridge-watch:assembleDebug :energy-bridge-companion:assembleDebug
