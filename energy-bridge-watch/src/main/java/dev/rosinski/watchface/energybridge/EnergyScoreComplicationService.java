@@ -1,5 +1,7 @@
 package dev.rosinski.watchface.energybridge;
 
+import android.app.PendingIntent;
+import android.content.Intent;
 import android.os.RemoteException;
 import androidx.wear.watchface.complications.data.ComplicationData;
 import androidx.wear.watchface.complications.data.ComplicationType;
@@ -30,6 +32,15 @@ public final class EnergyScoreComplicationService extends ComplicationDataSource
         String text = score >= 0 && score <= 100 ? Integer.toString(score) : "--";
         PlainComplicationText complicationText =
                 new PlainComplicationText.Builder(text).build();
-        return new ShortTextComplicationData.Builder(complicationText, complicationText).build();
+        // Tapping the ENERGIA field on the watch face opens the manual-entry
+        // screen - the intended way to type the value in on-device.
+        PendingIntent tapAction = PendingIntent.getActivity(
+                this,
+                0,
+                new Intent(this, EnergyScoreEntryActivity.class),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        return new ShortTextComplicationData.Builder(complicationText, complicationText)
+                .setTapAction(tapAction)
+                .build();
     }
 }

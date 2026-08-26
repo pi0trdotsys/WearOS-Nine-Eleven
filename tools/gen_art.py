@@ -42,11 +42,17 @@ ACCENT = (251, 109, 39)
 ACCENT_SOFT = (210, 95, 41)
 
 # --- layout, in the 480x480 design space, ported from WatchFace.tsx ---------
-CAR_BOX = (80, 150, 320, 120)        # x, y, w, h - viewBox AR is 1000:~220 avg
-ENERGY_TOP = 62
-DIVIDER_Y = 266
-METRIC_TOP = 282
-TIME_TOP = 334
+CAR_BOX = (80, 148, 320, 96)         # x, y, w, h - viewBox AR is 1000:~220 avg
+ENERGY_LABEL_Y = 58
+ENERGY_VALUE_Y = 74
+ENERGY_BAR_Y = 126
+ENERGY_BAR_W = 140
+ENERGY_BAR_H = 8
+DIVIDER_Y = 252
+METRIC_LABEL_Y = 258
+METRIC_VALUE_Y = 274
+STEPS_BAR_Y = 314
+TIME_TOP = 340
 TIME_TOP_AMBIENT = 300
 BATTERY_ROW_AMBIENT = 414
 
@@ -237,6 +243,71 @@ def render_energy_gap_mask(w=436, h=32, segments=16, gap=12):
     return img.resize((w, h), Image.LANCZOS)
 
 
+# ============================================================ dial widgets ==
+# These mirror, pixel for pixel, what watchface.xml draws with WFF primitives,
+# so the generated preview.png and the shipped face agree. Each takes explicit
+# geometry rather than reading the layout constants, to keep them honest.
+
+def draw_chip_bar(d, x, y, w, h, fraction, accent, n=16, chip=7, gap=9):
+    """Segmented progress bar: n chips of `chip` px every `gap` px.
+
+    In watchface.xml the same result comes from a renderMode="MASK" PartDraw
+    holding these exact rectangles, clipping a solid track plus a solid
+    accent fill that a Group scales on X. Scaling a *solid* rect is exact;
+    scaling the chip pattern itself (what an earlier revision did) squashed
+    all 16 chips into the filled width instead of revealing them one by one.
+    """
+    filled_to = x + w * max(0.0, min(1.0, fraction))
+    for i in range(n):
+        cx0 = x + i * gap
+        lit = cx0 + chip <= filled_to + 0.5
+        d.rectangle([cx0, y, cx0 + chip, y + h],
+                    fill=(accent + (255,)) if lit else (255, 255, 255, 46))
+
+
+def draw_progress_bar(d, x, y, w, h, fraction, accent):
+    """Plain rounded progress bar - used for steps, so it reads as a
+    different kind of measure than the energy chips."""
+    r = h / 2
+    d.rounded_rectangle([x, y, x + w, y + h], radius=r, fill=(255, 255, 255, 38))
+    lit = w * max(0.0, min(1.0, fraction))
+    if lit > 0.5:
+        d.rounded_rectangle([x, y, x + max(lit, h), y + h], radius=r,
+                            fill=accent + (255,))
+
+
+def draw_battery_icon(d, x, y, w, h, level, num_font, low=False):
+    """iPhone-style: rounded outline, nub on the right, proportional fill
+    behind a centred percentage. The fill stays deliberately dim so the
+    white number keeps its contrast at every level - a theme-accent fill
+    would drop white text to ~3:1 at full charge."""
+    body_w = w - 6
+    outline = (255, 90, 80, 190) if low else (255, 255, 255, 110)
+    fill_col = (255, 90, 80, 90) if low else (255, 255, 255, 64)
+    num_col = (255, 120, 110, 255) if low else INK + (255,)
+
+    inset = 4.0
+    fw = (body_w - 2 * inset) * max(0.0, min(1.0, level))
+    if fw > 0.5:
+        d.rounded_rectangle([x + inset, y + inset, x + inset + fw, y + h - inset],
+                            radius=3, fill=fill_col)
+    d.rounded_rectangle([x + 1, y + 1, x + body_w, y + h - 1], radius=7,
+                        outline=outline, width=2)
+    d.rounded_rectangle([x + body_w + 2, y + h / 2 - 4.5, x + w, y + h / 2 + 4.5],
+                        radius=2, fill=outline)
+    d.text((x + (body_w + 1) / 2, y + h / 2), str(int(round(level * 100))),
+           font=num_font, fill=num_col, anchor="mm")
+
+
+def draw_seconds_tick(d, accent, r0=218.0, r1=232.0, w=3.0):
+    """Matching seconds hand: a short accent capsule on the ring. watchface.xml
+    wraps this exact capsule in a Group pivoted at the centre and rotates it
+    by [SECOND] * 6; the static preview (21:47:00) shows it at 12 o'clock."""
+    top_y = CENTER - r1
+    d.rounded_rectangle([CENTER - w / 2, top_y, CENTER + w / 2, top_y + (r1 - r0)],
+                        radius=w / 2, fill=accent + (255,))
+
+
 # ================================================================== preview ==
 def tint(img, color):
     solid = Image.new("RGBA", img.size, tuple(color) + (255,))
@@ -257,8 +328,9 @@ def render_preview(car_id="porsche_911", accent=ACCENT, ambient=False):
     d = ImageDraw.Draw(img, "RGBA")
 
     f_mono = font("ibm_plex_mono_medium.ttf", 10)
-    f_energy = font("saira_condensed_regular.ttf", 30)
-    f_metric = font("saira_condensed_regular.ttf", 26)
+    f_energy = font("saira_condensed_regular.ttf", 48)
+    f_metric = font("saira_condensed_regular.ttf", 34)
+    f_battery = font("saira_condensed_regular.ttf", 14)
     f_time = font("dseg7_bold.ttf", 92)
 
     car = CARS.BY_ID[car_id]
@@ -276,8 +348,8 @@ def render_preview(car_id="porsche_911", accent=ACCENT, ambient=False):
         img.alpha_composite(render_tick_ring(ambient=True))
         img.alpha_composite(tint(render_car(car, outline_only=True), accent), (bx, by))
 
-        tracked(240, ENERGY_TOP, "ENERGIA", f_mono, INK_MUTED + (150,), 4.2)
-        d.text((240, ENERGY_TOP + 20), "84", font=f_energy, fill=INK + (204,), anchor="mt")
+        tracked(240, ENERGY_LABEL_Y, "ENERGIA", f_mono, INK_MUTED + (150,), 4.2)
+        d.text((240, ENERGY_VALUE_Y), "84", font=f_energy, fill=INK + (204,), anchor="mt")
 
         stamp(img, lambda dd: dd.text((240, TIME_TOP_AMBIENT), "88:88", font=f_time,
                                       fill=(255, 255, 255, 22), anchor="mt"))
@@ -291,36 +363,42 @@ def render_preview(car_id="porsche_911", accent=ACCENT, ambient=False):
                px(CENTER + (R_OUTER - 1)) / S, px(CENTER + (R_OUTER - 1)) / S],
               -90, -90 + sweep_deg, fill=accent + (230,), width=2)
 
-        tracked(240, ENERGY_TOP, "ENERGIA", f_mono, INK_MUTED + (255,), 4.2)
-        d.text((240, ENERGY_TOP + 20), "84", font=f_energy, fill=accent + (255,), anchor="mt")
-        bar_w, seg_h, gap, n = 108, 8, 3, 16
-        seg_w = (bar_w - (n - 1) * gap) / n
-        filled = round(0.84 * n)
-        x0 = 240 - bar_w / 2
-        for i in range(n):
-            x = x0 + i * (seg_w + gap)
-            h = seg_h if i < filled else 5
-            col = accent + (255,) if i < filled else (255, 255, 255, 40)
-            d.rectangle([x, ENERGY_TOP + 58 - h, x + seg_w, ENERGY_TOP + 58], fill=col)
+        tracked(240, ENERGY_LABEL_Y, "ENERGIA", f_mono, INK_MUTED + (255,), 4.2)
+        d.text((240, ENERGY_VALUE_Y), "84", font=f_energy, fill=accent + (255,), anchor="mt")
+
+        # Energy chip bar - only rendered by RANGED_VALUE / GOAL_PROGRESS
+        # providers; the manual bridge sends SHORT_TEXT, so it stays quiet.
+        draw_chip_bar(d, 240 - ENERGY_BAR_W / 2, ENERGY_BAR_Y,
+                      ENERGY_BAR_W, ENERGY_BAR_H, 0.84, accent,
+                      n=16, chip=6, gap=9)
 
         img.alpha_composite(tint(render_car(car), accent), (bx, by))
 
         d.line([(96, DIVIDER_Y), (384, DIVIDER_Y)], fill=(255, 255, 255, 41), width=1)
-        cols = [(146, "KROKI", "8432", None), (240, "TEMP", "24", "°"),
-                (334, "BATERIA", "86", "%")]
-        for i, (cx, label, value, unit) in enumerate(cols):
-            if i:
-                d.line([(cx - 47, METRIC_TOP), (cx - 47, METRIC_TOP + 46)],
-                       fill=(255, 255, 255, 20), width=1)
-            tracked(cx, METRIC_TOP, label, f_mono, INK_MUTED + (255,), 3.0)
-            col = accent if label == "BATERIA" else INK
-            wv = d.textlength(value, font=f_metric)
-            wu = d.textlength(unit, font=f_mono) if unit else 0
-            x0 = cx - (wv + wu) / 2
-            d.text((x0, METRIC_TOP + 16), value, font=f_metric, fill=col + (255,), anchor="lt")
-            if unit:
-                d.text((x0 + wv + 1, METRIC_TOP + 24), unit, font=f_mono,
-                       fill=INK_MUTED + (255,), anchor="lt")
+        for sx in (192, 288):
+            d.line([(sx, METRIC_LABEL_Y), (sx, METRIC_LABEL_Y + 62)],
+                   fill=(255, 255, 255, 20), width=1)
+
+        # KROKI - enlarged, with a goal-progress bar underneath.
+        tracked(144, METRIC_LABEL_Y, "KROKI", f_mono, INK_MUTED + (255,), 3.0)
+        d.text((144, METRIC_VALUE_Y), "8432", font=f_metric, fill=INK + (255,), anchor="mt")
+        draw_progress_bar(d, 98, STEPS_BAR_Y, 92, 6, 0.62, accent)
+
+        # TEMP - enlarged.
+        tracked(240, METRIC_LABEL_Y, "TEMP", f_mono, INK_MUTED + (255,), 3.0)
+        wv = d.textlength("24", font=f_metric)
+        wu = d.textlength("°", font=f_mono)
+        x0 = 240 - (wv + wu) / 2
+        d.text((x0, METRIC_VALUE_Y), "24", font=f_metric, fill=INK + (255,), anchor="lt")
+        d.text((x0 + wv + 1, METRIC_VALUE_Y + 8), "°", font=f_mono,
+               fill=INK_MUTED + (255,), anchor="lt")
+
+        # BATERIA - iPhone-style icon with the number inside.
+        tracked(336, METRIC_LABEL_Y, "BATERIA", f_mono, INK_MUTED + (255,), 3.0)
+        draw_battery_icon(d, 304, 272, 64, 34, 0.86, f_battery, low=False)
+
+        # Matching seconds hand - the XML rotates this capsule by [SECOND] * 6.
+        draw_seconds_tick(d, accent)
 
         stamp(img, lambda dd: dd.text((240, TIME_TOP), "88:88", font=f_time,
                                       fill=(255, 255, 255, 26), anchor="mt"))
@@ -348,12 +426,13 @@ def contact_sheet():
 # ===================================================================== main ==
 def main():
     os.makedirs(OUT, exist_ok=True)
-    scratch = os.environ.get("SCRATCH", OUT)
+    scratch = os.environ.get("SCRATCH", os.path.join(ROOT, ".tmp", "art"))
+    os.makedirs(scratch, exist_ok=True)
 
     render_backdrop().save(os.path.join(OUT, "backdrop.png"))
     render_tick_ring().save(os.path.join(OUT, "tick_ring.png"))
     render_tick_ring(ambient=True).save(os.path.join(OUT, "tick_ring_aod.png"))
-    render_energy_gap_mask().save(os.path.join(OUT, "energy_gap_mask.png"))
+    render_energy_gap_mask(w=ENERGY_BAR_W, h=ENERGY_BAR_H).save(os.path.join(OUT, "energy_gap_mask.png"))
 
     for car in CARS.CARS:
         render_car(car).save(os.path.join(OUT, f"car_{car.id}.png"))

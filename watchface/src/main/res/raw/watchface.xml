@@ -11,12 +11,16 @@
   face and the generated preview image stay in lockstep.
 
   Layout, top to bottom:
-      y  62 .. 120   energy score (complication slot)
-      y 150 .. 270   car silhouette (8 selectable bodies, tinted)
-      y 266          hairline divider
-      y 282 .. 322   KROKI | TEMP | BATERIA
-      y 334 .. 422   24-hour clock, seven-segment (the one exception to
+      y  58 .. 138   energy score (complication slot; tapping it opens the
+                     manual-entry screen from energy-bridge-watch)
+      y 148 .. 244   car silhouette (8 selectable bodies, tinted)
+      y 252          hairline divider
+      y 258 .. 320   KROKI (goal-progress bar) | TEMP | BATERIA (iPhone icon)
+      y 340 .. 432   24-hour clock, seven-segment (the one exception to
                      the mockup's Saira Condensed numerals, kept by request)
+
+  A matching seconds hand - an accent capsule on the ring, rotated by
+  [SECOND] * 6 - orbits once a minute and is hidden in ambient.
 
   Two user configurations:
       theme  ->  [CONFIGURATION.theme.0] the single accent color
@@ -85,6 +89,22 @@
             </Arc>
         </PartDraw>
 
+        <!-- Matching seconds hand: a short accent capsule that orbits the
+             ring once a minute, pivoted at the watch face centre. The minute
+             sweep arc already re-renders once a second, so this costs no
+             extra wakeups. -->
+        <Group name="seconds_hand" x="0" y="0" width="480" height="480"
+               pivotX="0.5" pivotY="0.5" angle="0" alpha="255">
+            <Variant mode="AMBIENT" target="alpha" value="0" />
+            <Transform target="angle" value="[SECOND] * 6" />
+            <PartDraw x="0" y="0" width="480" height="480">
+                <RoundRectangle x="238.5" y="8" width="3" height="14"
+                                cornerRadiusX="1.5" cornerRadiusY="1.5">
+                    <Fill color="[CONFIGURATION.theme.0]" />
+                </RoundRectangle>
+            </PartDraw>
+        </Group>
+
         <!-- ======================= energy score =========================
              Watch Face Format has no system source for Samsung Health's
              Energy score - the health sources are steps and heart rate only
@@ -106,7 +126,7 @@
              handled, not just SHORT_TEXT, and the 16-chip bar only appears
              for the numeric types, where a fill fraction exists to compute. -->
         <ComplicationSlot name="energy" slotId="1"
-                          x="120" y="60" width="240" height="62"
+                          x="120" y="54" width="240" height="84"
                           displayName="slot_energy"
                           supportedTypes="SHORT_TEXT RANGED_VALUE GOAL_PROGRESS EMPTY"
                           alpha="255">
@@ -115,7 +135,7 @@
                 defaultSystemProviderType="EMPTY"
                 primaryProvider="dev.rosinski.watchface.energybridge/.EnergyScoreComplicationService"
                 primaryProviderType="SHORT_TEXT" />
-            <BoundingBox x="0" y="0" width="240" height="62" />
+            <BoundingBox x="0" y="0" width="240" height="84" />
             <Variant mode="AMBIENT" target="alpha" value="204" />
 
             <Complication type="SHORT_TEXT">
@@ -127,9 +147,9 @@
                         </Font>
                     </Text>
                 </PartText>
-                <PartText x="0" y="20" width="240" height="34">
+                <PartText x="0" y="20" width="240" height="48">
                     <Text align="CENTER">
-                        <Font family="saira_condensed_regular" size="30"
+                        <Font family="saira_condensed_regular" size="48"
                               color="[CONFIGURATION.theme.0]">
                             <Template><![CDATA[%s]]>
                                 <Parameter expression="[COMPLICATION.TEXT]" />
@@ -148,9 +168,9 @@
                         </Font>
                     </Text>
                 </PartText>
-                <PartText x="0" y="20" width="240" height="34">
+                <PartText x="0" y="20" width="240" height="48">
                     <Text align="CENTER">
-                        <Font family="saira_condensed_regular" size="30"
+                        <Font family="saira_condensed_regular" size="48"
                               color="[CONFIGURATION.theme.0]">
                             <Template><![CDATA[%s]]>
                                 <Parameter expression="[COMPLICATION.TEXT]" />
@@ -158,16 +178,16 @@
                         </Font>
                     </Text>
                 </PartText>
-                <Group name="energy_bar_ranged" x="66" y="54" width="108" height="8" alpha="255">
+                <Group name="energy_bar_ranged" x="50" y="72" width="140" height="8" alpha="255">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
-                    <PartImage x="0" y="0" width="108" height="8" alpha="90">
+                    <PartImage x="0" y="0" width="140" height="8" alpha="90">
                         <Image resource="energy_gap_mask" />
                     </PartImage>
-                    <Group name="energy_fill_ranged" x="0" y="0" width="108" height="8"
+                    <Group name="energy_fill_ranged" x="0" y="0" width="140" height="8"
                            pivotX="0" pivotY="0.5" scaleX="1">
                         <Transform target="scaleX"
                                    value="clamp(([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN] + 0.0001), 0, 1)" />
-                        <PartImage x="0" y="0" width="108" height="8"
+                        <PartImage x="0" y="0" width="140" height="8"
                                    tintColor="[CONFIGURATION.theme.0]">
                             <Image resource="energy_gap_mask" />
                         </PartImage>
@@ -184,9 +204,9 @@
                         </Font>
                     </Text>
                 </PartText>
-                <PartText x="0" y="20" width="240" height="34">
+                <PartText x="0" y="20" width="240" height="48">
                     <Text align="CENTER">
-                        <Font family="saira_condensed_regular" size="30"
+                        <Font family="saira_condensed_regular" size="48"
                               color="[CONFIGURATION.theme.0]">
                             <Template><![CDATA[%s]]>
                                 <Parameter expression="[COMPLICATION.TEXT]" />
@@ -194,16 +214,16 @@
                         </Font>
                     </Text>
                 </PartText>
-                <Group name="energy_bar_goal" x="66" y="54" width="108" height="8" alpha="255">
+                <Group name="energy_bar_goal" x="50" y="72" width="140" height="8" alpha="255">
                     <Variant mode="AMBIENT" target="alpha" value="0" />
-                    <PartImage x="0" y="0" width="108" height="8" alpha="90">
+                    <PartImage x="0" y="0" width="140" height="8" alpha="90">
                         <Image resource="energy_gap_mask" />
                     </PartImage>
-                    <Group name="energy_fill_goal" x="0" y="0" width="108" height="8"
+                    <Group name="energy_fill_goal" x="0" y="0" width="140" height="8"
                            pivotX="0" pivotY="0.5" scaleX="1">
                         <Transform target="scaleX"
                                    value="clamp([COMPLICATION.GOAL_PROGRESS_VALUE] / ([COMPLICATION.GOAL_PROGRESS_TARGET_VALUE] + 0.0001), 0, 1)" />
-                        <PartImage x="0" y="0" width="108" height="8"
+                        <PartImage x="0" y="0" width="140" height="8"
                                    tintColor="[CONFIGURATION.theme.0]">
                             <Image resource="energy_gap_mask" />
                         </PartImage>
@@ -220,9 +240,9 @@
                         </Font>
                     </Text>
                 </PartText>
-                <PartText x="0" y="20" width="240" height="34">
+                <PartText x="0" y="20" width="240" height="48">
                     <Text align="CENTER">
-                        <Font family="saira_condensed_regular" size="30" color="#ff3c4452">
+                        <Font family="saira_condensed_regular" size="48" color="#ff3c4452">
                             <![CDATA[--]]>
                         </Font>
                     </Text>
@@ -243,7 +263,7 @@
              wearer gets a working value immediately and can still swap to
              any of those from the editor.                                -->
         <ComplicationSlot name="temp" slotId="2"
-                          x="194" y="298" width="94" height="26"
+                          x="192" y="274" width="96" height="34"
                           displayName="slot_temp"
                           supportedTypes="SHORT_TEXT LONG_TEXT RANGED_VALUE EMPTY"
                           alpha="255">
@@ -252,13 +272,13 @@
                 defaultSystemProviderType="EMPTY"
                 primaryProvider="com.samsung.android.watch.weather/.complication.WeatherComplicationService"
                 primaryProviderType="SHORT_TEXT" />
-            <BoundingBox x="0" y="0" width="94" height="26" />
+            <BoundingBox x="0" y="0" width="96" height="34" />
             <Variant mode="AMBIENT" target="alpha" value="0" />
 
             <Complication type="SHORT_TEXT">
-                <PartText x="0" y="0" width="94" height="26">
+                <PartText x="0" y="0" width="96" height="34">
                     <Text align="CENTER">
-                        <Font family="saira_condensed_regular" size="26" color="#fff4f5f8">
+                        <Font family="saira_condensed_regular" size="34" color="#fff4f5f8">
                             <Template><![CDATA[%s]]>
                                 <Parameter expression="[COMPLICATION.TEXT]" />
                             </Template>
@@ -267,9 +287,9 @@
                 </PartText>
             </Complication>
             <Complication type="LONG_TEXT">
-                <PartText x="0" y="0" width="94" height="26">
+                <PartText x="0" y="0" width="96" height="34">
                     <Text align="CENTER">
-                        <Font family="saira_condensed_regular" size="26" color="#fff4f5f8">
+                        <Font family="saira_condensed_regular" size="34" color="#fff4f5f8">
                             <Template><![CDATA[%s]]>
                                 <Parameter expression="[COMPLICATION.TEXT]" />
                             </Template>
@@ -278,9 +298,9 @@
                 </PartText>
             </Complication>
             <Complication type="RANGED_VALUE">
-                <PartText x="0" y="0" width="94" height="26">
+                <PartText x="0" y="0" width="96" height="34">
                     <Text align="CENTER">
-                        <Font family="saira_condensed_regular" size="26" color="#fff4f5f8">
+                        <Font family="saira_condensed_regular" size="34" color="#fff4f5f8">
                             <Template><![CDATA[%s]]>
                                 <Parameter expression="[COMPLICATION.TEXT]" />
                             </Template>
@@ -289,9 +309,9 @@
                 </PartText>
             </Complication>
             <Complication type="EMPTY">
-                <PartText x="0" y="0" width="94" height="26">
+                <PartText x="0" y="0" width="96" height="34">
                     <Text align="CENTER">
-                        <Font family="saira_condensed_regular" size="26" color="#ff3c4452">
+                        <Font family="saira_condensed_regular" size="34" color="#ff3c4452">
                             <![CDATA[--]]>
                         </Font>
                     </Text>
@@ -304,13 +324,13 @@
              accent, plus a wireframe twin that takes over in ambient.     -->
         <ListConfiguration id="car">
             <ListOption id="porsche_911">
-                <Group name="car_porsche_911" x="80" y="150" width="320" height="120">
-                    <PartImage x="0" y="0" width="320" height="120" alpha="255"
+                <Group name="car_porsche_911" x="80" y="148" width="320" height="96">
+                    <PartImage x="0" y="0" width="320" height="96" alpha="255"
                                tintColor="[CONFIGURATION.theme.0]">
                         <Variant mode="AMBIENT" target="alpha" value="0" />
                         <Image resource="car_porsche_911" />
                     </PartImage>
-                    <PartImage x="0" y="0" width="320" height="120" alpha="0"
+                    <PartImage x="0" y="0" width="320" height="96" alpha="0"
                                tintColor="[CONFIGURATION.theme.0]">
                         <Variant mode="AMBIENT" target="alpha" value="255" />
                         <Image resource="car_porsche_911_aod" />
@@ -319,13 +339,13 @@
             </ListOption>
 
             <ListOption id="cybertruck">
-                <Group name="car_cybertruck" x="80" y="150" width="320" height="120">
-                    <PartImage x="0" y="0" width="320" height="120" alpha="255"
+                <Group name="car_cybertruck" x="80" y="148" width="320" height="96">
+                    <PartImage x="0" y="0" width="320" height="96" alpha="255"
                                tintColor="[CONFIGURATION.theme.0]">
                         <Variant mode="AMBIENT" target="alpha" value="0" />
                         <Image resource="car_cybertruck" />
                     </PartImage>
-                    <PartImage x="0" y="0" width="320" height="120" alpha="0"
+                    <PartImage x="0" y="0" width="320" height="96" alpha="0"
                                tintColor="[CONFIGURATION.theme.0]">
                         <Variant mode="AMBIENT" target="alpha" value="255" />
                         <Image resource="car_cybertruck_aod" />
@@ -334,13 +354,13 @@
             </ListOption>
 
             <ListOption id="challenger">
-                <Group name="car_challenger" x="80" y="150" width="320" height="120">
-                    <PartImage x="0" y="0" width="320" height="120" alpha="255"
+                <Group name="car_challenger" x="80" y="148" width="320" height="96">
+                    <PartImage x="0" y="0" width="320" height="96" alpha="255"
                                tintColor="[CONFIGURATION.theme.0]">
                         <Variant mode="AMBIENT" target="alpha" value="0" />
                         <Image resource="car_challenger" />
                     </PartImage>
-                    <PartImage x="0" y="0" width="320" height="120" alpha="0"
+                    <PartImage x="0" y="0" width="320" height="96" alpha="0"
                                tintColor="[CONFIGURATION.theme.0]">
                         <Variant mode="AMBIENT" target="alpha" value="255" />
                         <Image resource="car_challenger_aod" />
@@ -349,13 +369,13 @@
             </ListOption>
 
             <ListOption id="mustang">
-                <Group name="car_mustang" x="80" y="150" width="320" height="120">
-                    <PartImage x="0" y="0" width="320" height="120" alpha="255"
+                <Group name="car_mustang" x="80" y="148" width="320" height="96">
+                    <PartImage x="0" y="0" width="320" height="96" alpha="255"
                                tintColor="[CONFIGURATION.theme.0]">
                         <Variant mode="AMBIENT" target="alpha" value="0" />
                         <Image resource="car_mustang" />
                     </PartImage>
-                    <PartImage x="0" y="0" width="320" height="120" alpha="0"
+                    <PartImage x="0" y="0" width="320" height="96" alpha="0"
                                tintColor="[CONFIGURATION.theme.0]">
                         <Variant mode="AMBIENT" target="alpha" value="255" />
                         <Image resource="car_mustang_aod" />
@@ -364,13 +384,13 @@
             </ListOption>
 
             <ListOption id="continental_gt">
-                <Group name="car_continental_gt" x="80" y="150" width="320" height="120">
-                    <PartImage x="0" y="0" width="320" height="120" alpha="255"
+                <Group name="car_continental_gt" x="80" y="148" width="320" height="96">
+                    <PartImage x="0" y="0" width="320" height="96" alpha="255"
                                tintColor="[CONFIGURATION.theme.0]">
                         <Variant mode="AMBIENT" target="alpha" value="0" />
                         <Image resource="car_continental_gt" />
                     </PartImage>
-                    <PartImage x="0" y="0" width="320" height="120" alpha="0"
+                    <PartImage x="0" y="0" width="320" height="96" alpha="0"
                                tintColor="[CONFIGURATION.theme.0]">
                         <Variant mode="AMBIENT" target="alpha" value="255" />
                         <Image resource="car_continental_gt_aod" />
@@ -379,13 +399,13 @@
             </ListOption>
 
             <ListOption id="mini">
-                <Group name="car_mini" x="80" y="150" width="320" height="120">
-                    <PartImage x="0" y="0" width="320" height="120" alpha="255"
+                <Group name="car_mini" x="80" y="148" width="320" height="96">
+                    <PartImage x="0" y="0" width="320" height="96" alpha="255"
                                tintColor="[CONFIGURATION.theme.0]">
                         <Variant mode="AMBIENT" target="alpha" value="0" />
                         <Image resource="car_mini" />
                     </PartImage>
-                    <PartImage x="0" y="0" width="320" height="120" alpha="0"
+                    <PartImage x="0" y="0" width="320" height="96" alpha="0"
                                tintColor="[CONFIGURATION.theme.0]">
                         <Variant mode="AMBIENT" target="alpha" value="255" />
                         <Image resource="car_mini_aod" />
@@ -394,13 +414,13 @@
             </ListOption>
 
             <ListOption id="chiron">
-                <Group name="car_chiron" x="80" y="150" width="320" height="120">
-                    <PartImage x="0" y="0" width="320" height="120" alpha="255"
+                <Group name="car_chiron" x="80" y="148" width="320" height="96">
+                    <PartImage x="0" y="0" width="320" height="96" alpha="255"
                                tintColor="[CONFIGURATION.theme.0]">
                         <Variant mode="AMBIENT" target="alpha" value="0" />
                         <Image resource="car_chiron" />
                     </PartImage>
-                    <PartImage x="0" y="0" width="320" height="120" alpha="0"
+                    <PartImage x="0" y="0" width="320" height="96" alpha="0"
                                tintColor="[CONFIGURATION.theme.0]">
                         <Variant mode="AMBIENT" target="alpha" value="255" />
                         <Image resource="car_chiron_aod" />
@@ -409,13 +429,13 @@
             </ListOption>
 
             <ListOption id="g_wagen">
-                <Group name="car_g_wagen" x="80" y="150" width="320" height="120">
-                    <PartImage x="0" y="0" width="320" height="120" alpha="255"
+                <Group name="car_g_wagen" x="80" y="148" width="320" height="96">
+                    <PartImage x="0" y="0" width="320" height="96" alpha="255"
                                tintColor="[CONFIGURATION.theme.0]">
                         <Variant mode="AMBIENT" target="alpha" value="0" />
                         <Image resource="car_g_wagen" />
                     </PartImage>
-                    <PartImage x="0" y="0" width="320" height="120" alpha="0"
+                    <PartImage x="0" y="0" width="320" height="96" alpha="0"
                                tintColor="[CONFIGURATION.theme.0]">
                         <Variant mode="AMBIENT" target="alpha" value="255" />
                         <Image resource="car_g_wagen_aod" />
@@ -429,18 +449,18 @@
             <Variant mode="AMBIENT" target="alpha" value="0" />
 
             <PartDraw name="metric_hairlines" x="0" y="0" width="480" height="480">
-                <Rectangle x="96" y="266" width="288" height="1">
+                <Rectangle x="96" y="252" width="288" height="1">
                     <Fill color="#29ffffff" />
                 </Rectangle>
-                <Rectangle x="192" y="282" width="1" height="40">
+                <Rectangle x="192" y="258" width="1" height="62">
                     <Fill color="#14ffffff" />
                 </Rectangle>
-                <Rectangle x="288" y="282" width="1" height="40">
+                <Rectangle x="288" y="258" width="1" height="62">
                     <Fill color="#14ffffff" />
                 </Rectangle>
             </PartDraw>
 
-            <PartText name="steps_label" x="98" y="282" width="94" height="16">
+            <PartText name="steps_label" x="96" y="258" width="96" height="16">
                 <Text align="CENTER">
                     <Font family="ibm_plex_mono_medium" size="10"
                           color="#ff8e929a" letterSpacing="0.3">
@@ -448,9 +468,9 @@
                     </Font>
                 </Text>
             </PartText>
-            <PartText name="steps_value" x="98" y="298" width="94" height="26">
+            <PartText name="steps_value" x="96" y="274" width="96" height="34">
                 <Text align="CENTER">
-                    <Font family="saira_condensed_regular" size="26" color="#fff4f5f8">
+                    <Font family="saira_condensed_regular" size="34" color="#fff4f5f8">
                         <Template><![CDATA[%d]]>
                             <Parameter expression="[STEP_COUNT]" />
                         </Template>
@@ -458,7 +478,27 @@
                 </Text>
             </PartText>
 
-            <PartText name="temp_label" x="194" y="282" width="94" height="16">
+            <!-- Step-goal progress: a plain rounded bar (a different measure
+                 than the energy chips), filled by STEP_COUNT / STEP_GOAL. -->
+            <Group name="steps_bar" x="98" y="314" width="92" height="6" alpha="255">
+                <PartDraw x="0" y="0" width="92" height="6">
+                    <RoundRectangle x="0" y="0" width="92" height="6" cornerRadiusX="3" cornerRadiusY="3">
+                        <Fill color="#26ffffff" />
+                    </RoundRectangle>
+                </PartDraw>
+                <Group name="steps_bar_fill" x="0" y="0" width="92" height="6"
+                       pivotX="0" pivotY="0.5" scaleX="1">
+                    <Transform target="scaleX"
+                               value="clamp([STEP_COUNT] / ([STEP_GOAL] + 0.0001), 0, 1)" />
+                    <PartDraw x="0" y="0" width="92" height="6">
+                        <RoundRectangle x="0" y="0" width="92" height="6" cornerRadiusX="3" cornerRadiusY="3">
+                            <Fill color="[CONFIGURATION.theme.0]" />
+                        </RoundRectangle>
+                    </PartDraw>
+                </Group>
+            </Group>
+
+            <PartText name="temp_label" x="192" y="258" width="96" height="16">
                 <Text align="CENTER">
                     <Font family="ibm_plex_mono_medium" size="10"
                           color="#ff8e929a" letterSpacing="0.3">
@@ -468,7 +508,7 @@
             </PartText>
 
 
-            <PartText name="battery_label" x="290" y="282" width="94" height="16">
+            <PartText name="battery_label" x="288" y="258" width="96" height="16">
                 <Text align="CENTER">
                     <Font family="ibm_plex_mono_medium" size="10"
                           color="#ff8e929a" letterSpacing="0.3">
@@ -477,36 +517,77 @@
                 </Text>
             </PartText>
 
-            <!-- Always accent-colored (WatchFace.tsx marks battery as the
-                 one highlighted metric); overridden to red under 15%. -->
-            <Condition>
-                <Expressions>
-                    <Expression name="battery_low">[BATTERY_PERCENT] &lt; 15</Expression>
-                </Expressions>
-                <Compare expression="battery_low">
-                    <PartText name="battery_value_low" x="290" y="298" width="94" height="26">
-                        <Text align="CENTER">
-                            <Font family="saira_condensed_regular" size="26" color="#ffff3b30">
-                                <Template><![CDATA[%d]]>
-                                    <Parameter expression="[BATTERY_PERCENT]" />
-                                </Template>
-                            </Font>
-                        </Text>
-                    </PartText>
-                </Compare>
-                <Default>
-                    <PartText name="battery_value" x="290" y="298" width="94" height="26">
-                        <Text align="CENTER">
-                            <Font family="saira_condensed_regular" size="26"
-                                  color="[CONFIGURATION.theme.0]">
-                                <Template><![CDATA[%d]]>
-                                    <Parameter expression="[BATTERY_PERCENT]" />
-                                </Template>
-                            </Font>
-                        </Text>
-                    </PartText>
-                </Default>
-            </Condition>
+            <!-- iPhone-style battery: rounded outline + nub + a proportional
+                 fill behind the percentage, red under 15%. -->
+            <Group name="battery_icon" x="304" y="272" width="64" height="34" alpha="255">
+                <Condition>
+                    <Expressions>
+                        <Expression name="battery_low">[BATTERY_PERCENT] &lt; 15</Expression>
+                    </Expressions>
+                    <Compare expression="battery_low">
+                        <PartDraw x="0" y="0" width="64" height="34">
+                            <RoundRectangle x="1" y="1" width="57" height="32"
+                                            cornerRadiusX="7" cornerRadiusY="7">
+                                <Stroke color="#beff5a50" thickness="2" />
+                            </RoundRectangle>
+                            <RoundRectangle x="60" y="12.5" width="4" height="9"
+                                            cornerRadiusX="2" cornerRadiusY="2">
+                                <Fill color="#beff5a50" />
+                            </RoundRectangle>
+                        </PartDraw>
+                        <Group name="battery_fill_low" x="4" y="4" width="50" height="26"
+                               pivotX="0" pivotY="0.5" scaleX="1">
+                            <Transform target="scaleX" value="[BATTERY_PERCENT] / 100" />
+                            <PartDraw x="0" y="0" width="50" height="26">
+                                <RoundRectangle x="0" y="0" width="50" height="26"
+                                                cornerRadiusX="3" cornerRadiusY="3">
+                                    <Fill color="#5aff5a50" />
+                                </RoundRectangle>
+                            </PartDraw>
+                        </Group>
+                        <PartText x="1" y="9" width="57" height="16">
+                            <Text align="CENTER">
+                                <Font family="saira_condensed_regular" size="14" color="#ffff786e">
+                                    <Template><![CDATA[%d]]>
+                                        <Parameter expression="[BATTERY_PERCENT]" />
+                                    </Template>
+                                </Font>
+                            </Text>
+                        </PartText>
+                    </Compare>
+                    <Default>
+                        <PartDraw x="0" y="0" width="64" height="34">
+                            <RoundRectangle x="1" y="1" width="57" height="32"
+                                            cornerRadiusX="7" cornerRadiusY="7">
+                                <Stroke color="#6effffff" thickness="2" />
+                            </RoundRectangle>
+                            <RoundRectangle x="60" y="12.5" width="4" height="9"
+                                            cornerRadiusX="2" cornerRadiusY="2">
+                                <Fill color="#6effffff" />
+                            </RoundRectangle>
+                        </PartDraw>
+                        <Group name="battery_fill" x="4" y="4" width="50" height="26"
+                               pivotX="0" pivotY="0.5" scaleX="1">
+                            <Transform target="scaleX" value="[BATTERY_PERCENT] / 100" />
+                            <PartDraw x="0" y="0" width="50" height="26">
+                                <RoundRectangle x="0" y="0" width="50" height="26"
+                                                cornerRadiusX="3" cornerRadiusY="3">
+                                    <Fill color="#40ffffff" />
+                                </RoundRectangle>
+                            </PartDraw>
+                        </Group>
+                        <PartText x="1" y="9" width="57" height="16">
+                            <Text align="CENTER">
+                                <Font family="saira_condensed_regular" size="14" color="#fff4f5f8">
+                                    <Template><![CDATA[%d]]>
+                                        <Parameter expression="[BATTERY_PERCENT]" />
+                                    </Template>
+                                </Font>
+                            </Text>
+                        </PartText>
+                    </Default>
+                </Condition>
+            </Group>
         </Group>
 
         <!-- ======================== 24-hour clock ========================
@@ -514,7 +595,7 @@
              for the seven-segment face, by request. The unlit segment field
              behind the digits is what sells it as a real display; it stays
              on in ambient.                                                -->
-        <PartText name="time_ghost" x="60" y="334" width="360" height="92" alpha="255">
+        <PartText name="time_ghost" x="60" y="340" width="360" height="92" alpha="255">
             <Variant mode="AMBIENT" target="alpha" value="203" />
             <Text align="CENTER">
                 <Font family="dseg7_bold" size="78" color="#1affffff">
@@ -523,7 +604,7 @@
             </Text>
         </PartText>
 
-        <PartText name="time" x="60" y="334" width="360" height="92" alpha="255">
+        <PartText name="time" x="60" y="340" width="360" height="92" alpha="255">
             <Variant mode="AMBIENT" target="alpha" value="235" />
             <Text align="CENTER">
                 <Font family="dseg7_bold" size="78" color="#fff4f5f8">

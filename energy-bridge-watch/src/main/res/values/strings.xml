@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Nine Eleven Energy Bridge</string>
-    <string name="energy_score_label">Energy Score</string>
+    <string name="app_name">Nine Eleven Energy</string>
+    <string name="energy_score_label">Energy score</string>
+    <string name="save">Zapisz</string>
 </resources>

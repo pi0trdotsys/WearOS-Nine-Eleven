@@ -76,6 +76,9 @@ Ponieważ dostawca nie istnieje, te dwa moduły go **budują**:
   `EnergyScoreStore` i prosi system o odświeżenie komplikacji.
 * **`energy-bridge-companion`** (na telefonie) — jeden przycisk, który
   wysyła wartość przez `Wearable.getDataClient().putDataItem(...)`.
+* **wpisywanie ręczne** — `EnergyScoreEntryActivity` (w `energy-bridge-watch`)
+  ustawia wartość bezpośrednio na zegarku (obrotowy bezel/korona albo −/+);
+  otwiera się z szuflady aplikacji albo dotknięciem pola ENERGIA na tarczy.
 
 Slot `energy` w `watchface.xml` ma `DefaultProviderPolicy` wskazujący na ten
 provider jako domyślny — na testowanym Galaxy Watch Ultra automatyczny wybór
@@ -295,11 +298,15 @@ oznaczeń żadnego producenta.
 ### Strojenie
 
 ```python
-CAR_BOX = (80, 150, 320, 120)   # x, y, w, h w przestrzeni 480x480
-ENERGY_TOP = 62
-DIVIDER_Y = 266
-METRIC_TOP = 282
-TIME_TOP = 334
+CAR_BOX = (80, 148, 320, 96)    # x, y, w, h w przestrzeni 480x480
+ENERGY_LABEL_Y = 58
+ENERGY_VALUE_Y = 74
+ENERGY_BAR_Y = 126
+DIVIDER_Y = 252
+METRIC_LABEL_Y = 258
+METRIC_VALUE_Y = 274
+STEPS_BAR_Y = 314
+TIME_TOP = 340
 ```
 
 Po zmianie: `python3 tools/gen_art.py`, potem
@@ -313,11 +320,11 @@ Przestrzeń projektowa 480×480 — natywna rozdzielczość Ultra, identyczna z
 przestrzenią współrzędnych w `WatchFace.tsx`.
 
 ```
- y  62..120   energy score
- y 150..270   auto
- y 266        linia
- y 282..322   KROKI | TEMP | BATERIA
- y 334..422   godzina 24 h
+ y  58..138   energy score (dotknięcie otwiera wpisywanie ręczne)
+ y 148..244   auto
+ y 252        linia
+ y 258..320   KROKI (pasek celu) | TEMP | BATERIA (ikona iPhone)
+ y 340..432   godzina 24 h
 ```
 
 ## Czcionki
