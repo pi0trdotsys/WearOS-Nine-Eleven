@@ -38,7 +38,7 @@ siedmiosegmentowym (DSEG7) zamiast proporcjonalnego Saira Condensed z makiety.
 
 ## Samochody
 
-Trzy sylwetki zainspirowane rozpoznawalnymi nadwoziami: **Porsche 911 GT**,
+Trzy sylwetki zainspirowane rozpoznawalnymi nadwoziami: **Porsche 911 GT3**,
 **Mercedes G-Wagon**, **Tesla Cybertruck**.
 
 Nazwy modeli są **opisowe i widoczne wyłącznie w edytorze tarczy** (lista

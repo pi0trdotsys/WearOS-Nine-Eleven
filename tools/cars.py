@@ -26,6 +26,11 @@ picker, exactly like the mockup's own `CarSpec.name` contract.
 
 Coordinate space per profile: x 0..1000 (0 = tail, 1000 = nose),
 y 0..height (0 = highest point, larger y = lower / closer to the ground).
+
+An optional `flare_offset` on a Car adds a second, wider arc just outside
+each wheel-arch cutout - a thin double-line flare, for a body style whose
+reference has pronounced flared arches (the G-Wagon's boxy flares, the
+911 GT3's track-width fenders) rather than a plain single-line cutout.
 """
 
 import math
@@ -118,93 +123,42 @@ class Car:
 
 CARS = [
     # ======================================================================
-    # Porsche 911: traced 1:1 from the user's sketch (tmp/szkic_911.webp) via
-    # .tmp/trace_to_spec.py. Dense polyline, no Bezier smoothing, so the
-    # rendered silhouette follows the drawing exactly. Nose on the right.
+    # Porsche 911 GT3: retraced from the user's reference sketch - a track-
+    # focused GT3 read, not the earlier smooth touring-coupe curve: a big
+    # rear wing on struts above the deck, aggressive double-line flared
+    # arches (flare_offset), a low front splitter lip, a canard/vent ahead
+    # of the front wheel and a slim angular headlight. Nose on the right.
     Car(
-        id="porsche_911", label="car_porsche_911", name="Porsche 911 GT",
-        sill=196.0, arch_pad=6.0,
-        wheels=[(286.0, 176.0, 50.0), (729.0, 176.0, 50.0)],
+        id="porsche_911", label="car_porsche_911", name="Porsche 911 GT3",
+        sill=198.0, arch_pad=10.0, flare_offset=4.0,
+        wheels=[(270.0, 178.0, 54.0), (760.0, 178.0, 54.0)],
         top_spec=[
-            ('M', (233, 196)),
-            ('L', (115, 189)),
-            ('L', (115, 122)),
-            ('L', (126, 107)),
-            ('L', (137, 91)),
-            ('L', (148, 87)),
-            ('L', (158, 83)),
-            ('L', (169, 79)),
-            ('L', (180, 74)),
-            ('L', (190, 70)),
-            ('L', (201, 66)),
-            ('L', (212, 62)),
-            ('L', (223, 59)),
-            ('L', (233, 55)),
-            ('L', (244, 51)),
-            ('L', (255, 48)),
-            ('L', (266, 45)),
-            ('L', (276, 41)),
-            ('L', (287, 38)),
-            ('L', (298, 35)),
-            ('L', (309, 33)),
-            ('L', (319, 30)),
-            ('L', (330, 28)),
-            ('L', (341, 26)),
-            ('L', (351, 23)),
-            ('L', (362, 21)),
-            ('L', (373, 19)),
-            ('L', (384, 18)),
-            ('L', (394, 16)),
-            ('L', (405, 15)),
-            ('L', (416, 14)),
-            ('L', (427, 13)),
-            ('L', (437, 13)),
-            ('L', (448, 12)),
-            ('L', (459, 12)),
-            ('L', (470, 12)),
-            ('L', (480, 13)),
-            ('L', (491, 13)),
-            ('L', (502, 14)),
-            ('L', (513, 16)),
-            ('L', (523, 18)),
-            ('L', (534, 21)),
-            ('L', (545, 24)),
-            ('L', (555, 28)),
-            ('L', (566, 33)),
-            ('L', (577, 38)),
-            ('L', (588, 43)),
-            ('L', (598, 48)),
-            ('L', (609, 54)),
-            ('L', (620, 59)),
-            ('L', (631, 65)),
-            ('L', (641, 71)),
-            ('L', (652, 76)),
-            ('L', (663, 82)),
-            ('L', (674, 83)),
-            ('L', (684, 85)),
-            ('L', (695, 86)),
-            ('L', (706, 89)),
-            ('L', (717, 90)),
-            ('L', (727, 91)),
-            ('L', (738, 92)),
-            ('L', (749, 93)),
-            ('L', (759, 94)),
-            ('L', (770, 96)),
-            ('L', (781, 98)),
-            ('L', (792, 101)),
-            ('L', (802, 105)),
-            ('L', (813, 111)),
-            ('L', (824, 119)),
-            ('L', (835, 124)),
-            ('L', (845, 129)),
-            ('L', (856, 134)),
-            ('L', (867, 140)),
-            ('L', (878, 147)),
-            ('L', (888, 159)),
-            ('L', (888, 173)),
-            ('L', (782, 196)),
+            ('M', (209, 172)),
+            ('C', (198, 148), (196, 120), (202, 95)),
+            ('L', (210, 55)),
+            ('L', (260, 50)),
+            ('L', (290, 68)),
+            ('C', (330, 60), (365, 42), (405, 34)),
+            ('C', (445, 18), (488, 13), (528, 17)),
+            ('C', (568, 23), (595, 42), (612, 66)),
+            ('C', (650, 80), (700, 92), (750, 104)),
+            ('C', (800, 114), (840, 124), (870, 138)),
+            ('C', (888, 148), (892, 164), (880, 178)),
         ],
-        detail_specs=[]),
+        detail_specs=[
+            # side skirt / rocker, between the flares
+            [('M', (350, 178)), ('L', (680, 178))],
+            # coupe side window
+            [('M', (490, 25)), ('L', (560, 32)), ('L', (600, 68)),
+             ('L', (540, 75)), ('L', (490, 55)), ('L', (490, 25))],
+            # front canard / brake-duct vent, just ahead of the front wheel
+            [('M', (858, 150)), ('L', (845, 163)), ('L', (868, 163)), ('L', (858, 150))],
+            # slim angular headlight
+            [('M', (843, 136)), ('L', (866, 140)), ('L', (862, 150)),
+             ('L', (841, 147)), ('L', (843, 136))],
+            # front splitter lip
+            [('M', (850, 176)), ('L', (868, 176))],
+        ]),
 
     # ======================================================================
     # Mercedes G-Wagon: boxy 4x4 - long flat roof, near-vertical windscreen,
@@ -278,24 +232,25 @@ CARS = [
     # ======================================================================
     # Cybertruck: a long, near-flat bed climbing gently to the roof peak, a
     # steep raked windscreen, flat bonnet and a blunt nose - one big angular
-    # wedge, no curves.
+    # wedge, no curves. Retraced from the user's reference sketch: unlike
+    # the first pass, the whole nose is ONE straight plane from the bumper
+    # tip to the roof peak, and the whole roof/bed is another, much
+    # shallower one from the peak to a short, near-vertical tail - the
+    # sketch's two defining flat planes - rather than a multi-segment
+    # curve-approximating nose.
     Car(
         id="tesla_cybertruck", label="car_tesla_cybertruck", name="Tesla Cybertruck",
-        sill=196.0, arch_pad=14.0,
-        wheels=[(260.0, 168.0, 62.0), (800.0, 168.0, 62.0)],
+        sill=196.0, arch_pad=16.0,
+        wheels=[(311.0, 175.0, 75.0), (829.0, 175.0, 75.0)],
         top_spec=[
-            ('M', (44, 196)),
-            ('L', (44, 74)),
-            ('L', (560, 28)),
-            ('L', (700, 92)),
-            ('L', (900, 122)),
-            ('L', (948, 196)),
-            ('L', (922, 196)),
+            ('M', (215, 70)),
+            ('L', (634, 20)),
+            ('L', (945, 120)),
         ],
         detail_specs=[
-            [('M', (70, 126)), ('L', (330, 102)), ('L', (600, 80))],
-            [('M', (600, 76)), ('L', (660, 92))],
-            [('M', (620, 86)), ('L', (620, 168))],
+            [('M', (700, 52)), ('L', (634, 38)), ('L', (440, 46)),
+             ('L', (440, 118)), ('L', (700, 95)), ('L', (700, 52))],
+            [('M', (660, 40)), ('L', (590, 116))],
         ]),
 ]
 

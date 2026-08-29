@@ -18,7 +18,7 @@
     <string name="theme_mono">Biel</string>
 
     <!-- Descriptive only - never rendered on the watch face itself. -->
-    <string name="car_porsche_911">Porsche 911 GT</string>
+    <string name="car_porsche_911">Porsche 911 GT3</string>
     <string name="car_g_wagen">Mercedes G-Wagon</string>
     <string name="car_tesla_cybertruck">Tesla Cybertruck</string>
 </resources>
