@@ -309,6 +309,16 @@ energii, podgląd.
 Ilustracje są własne i **nie zawierają** logotypu, emblematu, nazwy ani
 oznaczeń żadnego producenta.
 
+**[tools/gen_companion_icon.py](tools/gen_companion_icon.py)** — ikonka
+`energy-bridge-companion`: fragment własnego cyferblatu (łuk gradientowy
+ember → magenta, kropka jak wskazówka sekund, trzy chipy jak pasek energii)
+na tym samym prawie czarnym tle. Jedyne miejsce w projekcie, gdzie miesza się
+dwa akcenty naraz — wszędzie indziej motyw ma dokładnie jeden kolor na raz.
+
+```bash
+python3 tools/gen_companion_icon.py
+```
+
 ### Strojenie
 
 ```python
