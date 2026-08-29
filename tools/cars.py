@@ -123,41 +123,72 @@ class Car:
 
 CARS = [
     # ======================================================================
-    # Porsche 911 GT3: retraced from the user's reference sketch - a track-
-    # focused GT3 read, not the earlier smooth touring-coupe curve: a big
-    # rear wing on struts above the deck, aggressive double-line flared
-    # arches (flare_offset), a low front splitter lip, a canard/vent ahead
-    # of the front wheel and a slim angular headlight. Nose on the right.
+    # Porsche 911 GT3: traced 1:1 from the user's reference sketch
+    # (tmp/szkic_911_gt3.webp) via per-column outer-silhouette extents
+    # (car_mask = ink OR any enclosed hole, so the wing - drawn solid in
+    # the source - and the window/hub holes don't distort the outer
+    # trace either way) plus enclosed-region bboxes for the window and
+    # headlight, same technique as the G-Wagon. A big rear wing on struts,
+    # aggressive double-line flared arches (flare_offset) and a slim
+    # angular headlight. Nose on the right.
     Car(
         id="porsche_911", label="car_porsche_911", name="Porsche 911 GT3",
-        sill=198.0, arch_pad=10.0, flare_offset=4.0,
-        wheels=[(270.0, 178.0, 54.0), (760.0, 178.0, 54.0)],
+        sill=230.0, arch_pad=12.0, flare_offset=6.0,
+        wheels=[(243.0, 178.0, 72.0), (740.0, 177.0, 73.0)],
         top_spec=[
-            ('M', (209, 172)),
-            ('C', (198, 148), (196, 120), (202, 95)),
-            ('L', (210, 55)),
-            ('L', (260, 50)),
-            ('L', (290, 68)),
-            ('C', (330, 60), (365, 42), (405, 34)),
-            ('C', (445, 18), (488, 13), (528, 17)),
-            ('C', (568, 23), (595, 42), (612, 66)),
-            ('C', (650, 80), (700, 92), (750, 104)),
-            ('C', (800, 114), (840, 124), (870, 138)),
-            ('C', (888, 148), (892, 164), (880, 178)),
+            ('M', (45, 185)),
+            ('L', (48, 182)),
+            ('L', (49, 129)),
+            ('L', (57, 118)),
+            ('L', (70, 112)),
+            ('L', (71, 42)),
+            ('L', (72, 40)),
+            ('L', (83, 40)),
+            ('L', (85, 35)),
+            ('L', (97, 31)),
+            ('L', (110, 30)),
+            ('L', (154, 31)),
+            ('L', (167, 35)),
+            ('L', (188, 56)),
+            ('L', (191, 56)),
+            ('L', (230, 40)),
+            ('L', (296, 20)),
+            ('L', (344, 8)),
+            ('L', (355, 8)),
+            ('L', (364, 5)),
+            ('L', (407, 0)),
+            ('L', (456, 0)),
+            ('L', (480, 3)),
+            ('L', (511, 9)),
+            ('L', (548, 22)),
+            ('L', (589, 40)),
+            ('L', (624, 59)),
+            ('L', (653, 77)),
+            ('L', (699, 77)),
+            ('L', (744, 83)),
+            ('L', (794, 87)),
+            ('L', (817, 92)),
+            ('L', (837, 102)),
+            ('L', (854, 116)),
+            ('L', (878, 125)),
+            ('L', (903, 138)),
+            ('L', (933, 159)),
+            ('L', (940, 169)),
+            ('L', (920, 196)),
+            ('L', (860, 228)),
         ],
         detail_specs=[
+            # greenhouse: rear/blue + front/pink window panels plus the
+            # small forward quarter-light, as one continuous glass strip
+            [('M', (273, 40)), ('L', (387, 34)), ('L', (500, 27)), ('L', (600, 55)),
+             ('L', (500, 68)), ('L', (387, 76)), ('L', (273, 75)), ('L', (273, 40))],
+            # side mirror, at the quarter-light's leading edge
+            [('M', (610, 60)), ('L', (628, 70)), ('L', (606, 76)), ('L', (610, 60))],
+            # headlight
+            [('M', (795, 90)), ('L', (832, 95)), ('L', (828, 125)),
+             ('L', (790, 120)), ('L', (795, 90))],
             # side skirt / rocker, between the flares
-            [('M', (350, 178)), ('L', (680, 178))],
-            # coupe side window
-            [('M', (490, 25)), ('L', (560, 32)), ('L', (600, 68)),
-             ('L', (540, 75)), ('L', (490, 55)), ('L', (490, 25))],
-            # front canard / brake-duct vent, just ahead of the front wheel
-            [('M', (858, 150)), ('L', (845, 163)), ('L', (868, 163)), ('L', (858, 150))],
-            # slim angular headlight
-            [('M', (843, 136)), ('L', (866, 140)), ('L', (862, 150)),
-             ('L', (841, 147)), ('L', (843, 136))],
-            # front splitter lip
-            [('M', (850, 176)), ('L', (868, 176))],
+            [('M', (345, 224)), ('L', (645, 224))],
         ]),
 
     # ======================================================================
