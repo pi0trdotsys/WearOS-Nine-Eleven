@@ -379,7 +379,9 @@ def render_preview(car_id="porsche_911", accent=ACCENT, ambient=False):
         d.text((240, ENERGY_VALUE_Y), "84", font=f_energy, fill=accent + (255,), anchor="mt")
 
         # Energy chip bar - only rendered by RANGED_VALUE / GOAL_PROGRESS
-        # providers; the manual bridge sends SHORT_TEXT, so it stays quiet.
+        # providers. The bundled bridge serves RANGED_VALUE (0..100) for
+        # exactly this reason, so it lights up for real, not just in this
+        # illustrative preview.
         draw_chip_bar(d, 240 - ENERGY_BAR_W / 2, ENERGY_BAR_Y,
                       ENERGY_BAR_W, ENERGY_BAR_H, 0.84, accent,
                       n=16, chip=6, gap=9)

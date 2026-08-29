@@ -80,7 +80,11 @@ zainstalowany i skonfigurowany.
 Ponieważ dostawca nie istnieje, te dwa moduły go **budują**:
 
 * **`energy-bridge-watch`** (na zegarku) — `EnergyScoreComplicationService`
-  wystawia się w systemie jako normalny dostawca komplikacji `SHORT_TEXT`.
+  wystawia się w systemie jako dostawca komplikacji `RANGED_VALUE` (0–100),
+  nie zwykły `SHORT_TEXT` — dzięki temu 16-segmentowy pasek pod ENERGIĄ,
+  który liczy wypełnienie tylko z typów liczbowych, faktycznie się zapala
+  zamiast zostać puste (numer w środku pola i tak pochodzi z tego samego
+  jawnie ustawionego tekstu, więc wygląda identycznie jak wcześniej).
   `EnergyScoreDataListenerService` nasłuchuje przez Wear OS Data Layer na
   ścieżce `/nine-eleven/energy-score`, zapisuje wartość w
   `EnergyScoreStore` i prosi system o odświeżenie komplikacji.

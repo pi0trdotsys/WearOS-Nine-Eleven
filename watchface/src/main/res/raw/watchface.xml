@@ -110,16 +110,19 @@
              never energy score).
 
              `energy-bridge-watch` is a small companion provider app that
-             fills that gap: `energy-bridge-companion` (phone) reads the
-             score and pushes it over the Data Layer to
+             fills that gap: `energy-bridge-companion` (phone), or manual
+             entry on the watch itself, feeds a score into
              `EnergyScoreComplicationService` (watch), which serves it as a
-             SHORT_TEXT complication. DefaultProviderPolicy pre-selects it,
-             so the score appears without the wearer configuring anything -
-             assuming both bridge apps are installed; if not, the slot falls
-             back to EMPTY and can still be pointed at any other provider by
-             hand, same as before. Every value shape a provider can send is
-             handled, not just SHORT_TEXT, and the 16-chip bar only appears
-             for the numeric types, where a fill fraction exists to compute. -->
+             RANGED_VALUE complication (0..100) rather than plain SHORT_TEXT
+             specifically so the 16-chip bar below lights up - it only
+             appears for the numeric types, where a fill fraction exists to
+             compute, and a plain string gives it nothing to compute from.
+             DefaultProviderPolicy pre-selects it, so the score appears
+             without the wearer configuring anything - assuming the bridge
+             app is installed; if not, the slot falls back to EMPTY and can
+             still be pointed at any other provider by hand, same as before.
+             Every value shape a provider can send is handled, not just
+             RANGED_VALUE, in case the wearer picks a different one. -->
         <ComplicationSlot name="energy" slotId="1"
                           x="120" y="54" width="240" height="84"
                           displayName="slot_energy"
@@ -129,7 +132,7 @@
                 defaultSystemProvider="EMPTY"
                 defaultSystemProviderType="EMPTY"
                 primaryProvider="dev.rosinski.watchface.energybridge/.EnergyScoreComplicationService"
-                primaryProviderType="SHORT_TEXT" />
+                primaryProviderType="RANGED_VALUE" />
             <BoundingBox x="0" y="0" width="240" height="84" />
             <Variant mode="AMBIENT" target="alpha" value="204" />
 
