@@ -1,5 +1,11 @@
 # Nine Eleven — tarcza Wear OS
 
+<p align="left">
+  <img alt="Watch Face Format" src="https://img.shields.io/badge/Watch%20Face%20Format-v2-8e929a?style=flat-square&labelColor=08090f">
+  <img alt="Wear OS" src="https://img.shields.io/badge/Wear%20OS-5%2B-fb6d27?style=flat-square&labelColor=08090f">
+  <img alt="Device" src="https://img.shields.io/badge/Galaxy%20Watch-Ultra-4fd1ff?style=flat-square&labelColor=08090f">
+</p>
+
 Tarcza dla **Samsung Galaxy Watch Ultra** (Wear OS 5+ / One UI 6 Watch+), w
 **Watch Face Format v2** — deklaratywny XML, zero kodu, mały pakiet, niskie
 zużycie baterii.
@@ -11,7 +17,11 @@ włosowe linie podziału, drobne, szeroko rozstawione wersaliki. Jedyne
 odstępstwo od makiety — na wyraźną prośbę — to godzina w foncie
 siedmiosegmentowym (DSEG7) zamiast proporcjonalnego Saira Condensed z makiety.
 
-![podgląd](watchface/src/main/res/drawable-nodpi/preview.png)
+<p align="center">
+  <img alt="Trzy warianty tarczy oraz tryb always-on" src="docs/readme_banner.png" width="100%">
+</p>
+
+<p align="center"><sub>Trzy sylwetki × trzy z ośmiu akcentów, plus tryb always-on po prawej — renderowane bezpośrednio z <code>tools/gen_art.py</code>, więc obrazek zgadza się piksel w piksel z tym, co faktycznie rysuje tarcza.</sub></p>
 
 | Element | Źródło |
 | --- | --- |
@@ -21,26 +31,26 @@ siedmiosegmentowym (DSEG7) zamiast proporcjonalnego Saira Condensed z makiety.
 | Temperatura | konfigurowalna komplikacja (Samsung Weather) |
 | Bateria (zawsze w akcencie, czerwona < 15%) | `[BATTERY_PERCENT]` |
 | **Energy score** | slot komplikacji — patrz niżej |
-| 8 sylwetek samochodów | `ListConfiguration` |
+| 3 sylwetki samochodów | `ListConfiguration` |
 | 8 kolorów akcentu | `ColorConfiguration` |
 
 ---
 
 ## Samochody
 
-Osiem sylwetek zainspirowanych rozpoznawalnymi nadwoziami: **Porsche 911**,
-**Tesla Cybertruck**, **Dodge Challenger**, **Ford Mustang**, **Bentley
-Continental GT**, **Mini Cooper**, **Bugatti Chiron**, **Mercedes G‑Klasa**.
+Trzy sylwetki zainspirowane rozpoznawalnymi nadwoziami: **Porsche 911 GT**,
+**Mercedes G-Wagon**, **Tesla Cybertruck**.
 
 Nazwy modeli są **opisowe i widoczne wyłącznie w edytorze tarczy** (lista
-wyboru), nigdy na samej tarczy — dokładnie tak, jak traktuje je kontrakt
-`CarSpec.name` w makiecie. Żadna grafika nie zawiera loga, emblematu ani
+wyboru, obok miniatury-podglądu sylwetki), nigdy na samej tarczy — dokładnie
+tak, jak traktuje je kontrakt `CarSpec.name` w makiecie. Żadna grafika nie
+zawiera loga, emblematu ani
 napisu producenta — to własne ilustracje zbudowane z proporcji charakterystycznych
 dla danego stylu nadwozia (rozstaw osi, wysokość linii dachu, zwisy,
 wysokość jazdy), nie kalka zdjęcia czy cudzej grafiki.
 
 Każde auto to jedna płaska biała sylwetka + cienka linia detalu (np. rowek
-szyby, charakterystyczna „podkowa” Chirona) + koła rysowane programowo
+szyby, linia boczna, słupek drzwi) + koła rysowane programowo
 (obręcz, 8 szprych, piasta) — jeden komplet obrazków barwiony `tintColor`
 obsługuje wszystkie 8 motywów kolorystycznych.
 
@@ -187,7 +197,7 @@ edytorze — źródło zamiast slotu.)
 Przytrzymaj tarczę → **Dostosuj**:
 
 * **Kolor** — 8 akcentów (domyślnie *Ember*, `#FB6D27`, jak w makiecie).
-* **Samochód** — 8 nadwozi wymienionych wyżej.
+* **Samochód** — 3 nadwozia wymienione wyżej (z miniaturą-podglądem).
 * **Complication** → `TEMP` — dotknij, wybierz dostawcę (domyślnie Samsung
   Weather powinien się podpiąć sam; jeśli nie, wybierz ręcznie).
 * **Complication** → `ENERGIA` — dotknij, wybierz „Energy Score” **tylko
@@ -279,7 +289,7 @@ proceduralnie:
 python3 tools/gen_art.py
 ```
 
-**[tools/cars.py](tools/cars.py)** — profile ośmiu nadwozi. Każde auto to
+**[tools/cars.py](tools/cars.py)** — profile trzech nadwozi. Każde auto to
 `top_spec` (dach/maska/nos/tył, od jednego koła do drugiego) + `sill`
 (wysokość progu) + promień każdego koła. `body()` sam dobudowuje pełną,
 zamkniętą sylwetkę, wcinając łuk nadkola przy każdym kole tak, by opona

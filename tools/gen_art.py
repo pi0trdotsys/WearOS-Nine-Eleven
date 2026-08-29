@@ -160,6 +160,18 @@ def render_car(car, outline_only=False):
     return white_from_mask(mask, bw, bh)
 
 
+def render_car_icon(car):
+    """Small dark thumbnail of one car, used as the ListOption `icon` in the
+    editor picker - a visible preview next to each car's name."""
+    w, h = 96, 48
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img, "RGBA")
+    d.rounded_rectangle([0, 0, w - 1, h - 1], radius=10, fill=BG_DEEP + (255,))
+    art = render_car(car).resize((80, 24), Image.LANCZOS)
+    img.alpha_composite(art, ((w - 80) // 2, (h - 24) // 2))
+    return img
+
+
 # ==================================================================== rings ==
 CENTER = SIZE / 2.0
 R_OUTER = 232.0
@@ -437,6 +449,7 @@ def main():
     for car in CARS.CARS:
         render_car(car).save(os.path.join(OUT, f"car_{car.id}.png"))
         render_car(car, outline_only=True).save(os.path.join(OUT, f"car_{car.id}_aod.png"))
+        render_car_icon(car).save(os.path.join(OUT, f"car_{car.id}_icon.png"))
 
     render_preview().save(os.path.join(OUT, "preview.png"))
 

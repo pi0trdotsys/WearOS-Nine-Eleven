@@ -13,7 +13,7 @@
   Layout, top to bottom:
       y  58 .. 138   energy score (complication slot; tapping it opens the
                      manual-entry screen from energy-bridge-watch)
-      y 148 .. 244   car silhouette (8 selectable bodies, tinted)
+      y 148 .. 244   car silhouette (3 selectable bodies, tinted)
       y 252          hairline divider
       y 258 .. 320   KROKI (goal-progress bar) | TEMP | BATERIA (iPhone icon)
       y 340 .. 432   24-hour clock, seven-segment (the one exception to
@@ -24,7 +24,7 @@
 
   Two user configurations:
       theme  ->  [CONFIGURATION.theme.0] the single accent color
-      car    ->  which of the 8 silhouettes is drawn
+      car    ->  which of the 3 silhouettes is drawn
 
   Ambient keeps only what a dark panel can hold cheaply: the tick ring's
   major marks, an outline car, the energy value with no segment bar, the
@@ -49,14 +49,9 @@
         </ColorConfiguration>
 
         <ListConfiguration id="car" displayName="cfg_car" defaultValue="porsche_911">
-            <ListOption id="porsche_911"     displayName="car_porsche_911" />
-            <ListOption id="cybertruck"      displayName="car_cybertruck" />
-            <ListOption id="challenger"      displayName="car_challenger" />
-            <ListOption id="mustang"         displayName="car_mustang" />
-            <ListOption id="continental_gt"  displayName="car_continental_gt" />
-            <ListOption id="mini"            displayName="car_mini" />
-            <ListOption id="chiron"          displayName="car_chiron" />
-            <ListOption id="g_wagen"         displayName="car_g_wagen" />
+            <ListOption id="porsche_911"      displayName="car_porsche_911"      icon="@drawable/car_porsche_911_icon" />
+            <ListOption id="g_wagen"          displayName="car_g_wagen"          icon="@drawable/car_g_wagen_icon" />
+            <ListOption id="tesla_cybertruck" displayName="car_tesla_cybertruck" icon="@drawable/car_tesla_cybertruck_icon" />
         </ListConfiguration>
     </UserConfigurations>
 
@@ -338,96 +333,6 @@
                 </Group>
             </ListOption>
 
-            <ListOption id="cybertruck">
-                <Group name="car_cybertruck" x="80" y="148" width="320" height="96">
-                    <PartImage x="0" y="0" width="320" height="96" alpha="255"
-                               tintColor="[CONFIGURATION.theme.0]">
-                        <Variant mode="AMBIENT" target="alpha" value="0" />
-                        <Image resource="car_cybertruck" />
-                    </PartImage>
-                    <PartImage x="0" y="0" width="320" height="96" alpha="0"
-                               tintColor="[CONFIGURATION.theme.0]">
-                        <Variant mode="AMBIENT" target="alpha" value="255" />
-                        <Image resource="car_cybertruck_aod" />
-                    </PartImage>
-                </Group>
-            </ListOption>
-
-            <ListOption id="challenger">
-                <Group name="car_challenger" x="80" y="148" width="320" height="96">
-                    <PartImage x="0" y="0" width="320" height="96" alpha="255"
-                               tintColor="[CONFIGURATION.theme.0]">
-                        <Variant mode="AMBIENT" target="alpha" value="0" />
-                        <Image resource="car_challenger" />
-                    </PartImage>
-                    <PartImage x="0" y="0" width="320" height="96" alpha="0"
-                               tintColor="[CONFIGURATION.theme.0]">
-                        <Variant mode="AMBIENT" target="alpha" value="255" />
-                        <Image resource="car_challenger_aod" />
-                    </PartImage>
-                </Group>
-            </ListOption>
-
-            <ListOption id="mustang">
-                <Group name="car_mustang" x="80" y="148" width="320" height="96">
-                    <PartImage x="0" y="0" width="320" height="96" alpha="255"
-                               tintColor="[CONFIGURATION.theme.0]">
-                        <Variant mode="AMBIENT" target="alpha" value="0" />
-                        <Image resource="car_mustang" />
-                    </PartImage>
-                    <PartImage x="0" y="0" width="320" height="96" alpha="0"
-                               tintColor="[CONFIGURATION.theme.0]">
-                        <Variant mode="AMBIENT" target="alpha" value="255" />
-                        <Image resource="car_mustang_aod" />
-                    </PartImage>
-                </Group>
-            </ListOption>
-
-            <ListOption id="continental_gt">
-                <Group name="car_continental_gt" x="80" y="148" width="320" height="96">
-                    <PartImage x="0" y="0" width="320" height="96" alpha="255"
-                               tintColor="[CONFIGURATION.theme.0]">
-                        <Variant mode="AMBIENT" target="alpha" value="0" />
-                        <Image resource="car_continental_gt" />
-                    </PartImage>
-                    <PartImage x="0" y="0" width="320" height="96" alpha="0"
-                               tintColor="[CONFIGURATION.theme.0]">
-                        <Variant mode="AMBIENT" target="alpha" value="255" />
-                        <Image resource="car_continental_gt_aod" />
-                    </PartImage>
-                </Group>
-            </ListOption>
-
-            <ListOption id="mini">
-                <Group name="car_mini" x="80" y="148" width="320" height="96">
-                    <PartImage x="0" y="0" width="320" height="96" alpha="255"
-                               tintColor="[CONFIGURATION.theme.0]">
-                        <Variant mode="AMBIENT" target="alpha" value="0" />
-                        <Image resource="car_mini" />
-                    </PartImage>
-                    <PartImage x="0" y="0" width="320" height="96" alpha="0"
-                               tintColor="[CONFIGURATION.theme.0]">
-                        <Variant mode="AMBIENT" target="alpha" value="255" />
-                        <Image resource="car_mini_aod" />
-                    </PartImage>
-                </Group>
-            </ListOption>
-
-            <ListOption id="chiron">
-                <Group name="car_chiron" x="80" y="148" width="320" height="96">
-                    <PartImage x="0" y="0" width="320" height="96" alpha="255"
-                               tintColor="[CONFIGURATION.theme.0]">
-                        <Variant mode="AMBIENT" target="alpha" value="0" />
-                        <Image resource="car_chiron" />
-                    </PartImage>
-                    <PartImage x="0" y="0" width="320" height="96" alpha="0"
-                               tintColor="[CONFIGURATION.theme.0]">
-                        <Variant mode="AMBIENT" target="alpha" value="255" />
-                        <Image resource="car_chiron_aod" />
-                    </PartImage>
-                </Group>
-            </ListOption>
-
             <ListOption id="g_wagen">
                 <Group name="car_g_wagen" x="80" y="148" width="320" height="96">
                     <PartImage x="0" y="0" width="320" height="96" alpha="255"
@@ -442,6 +347,22 @@
                     </PartImage>
                 </Group>
             </ListOption>
+
+            <ListOption id="tesla_cybertruck">
+                <Group name="car_tesla_cybertruck" x="80" y="148" width="320" height="96">
+                    <PartImage x="0" y="0" width="320" height="96" alpha="255"
+                               tintColor="[CONFIGURATION.theme.0]">
+                        <Variant mode="AMBIENT" target="alpha" value="0" />
+                        <Image resource="car_tesla_cybertruck" />
+                    </PartImage>
+                    <PartImage x="0" y="0" width="320" height="96" alpha="0"
+                               tintColor="[CONFIGURATION.theme.0]">
+                        <Variant mode="AMBIENT" target="alpha" value="255" />
+                        <Image resource="car_tesla_cybertruck_aod" />
+                    </PartImage>
+                </Group>
+            </ListOption>
+
         </ListConfiguration>
 
         <!-- ====================== steps | temp | battery ================= -->
