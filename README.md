@@ -32,7 +32,7 @@ siedmiosegmentowym (DSEG7) zamiast proporcjonalnego Saira Condensed z makiety.
 | Bateria (zawsze w akcencie, czerwona < 15%) | `[BATTERY_PERCENT]` |
 | **Energy score** | slot komplikacji — patrz niżej |
 | 3 sylwetki samochodów | `ListConfiguration` |
-| 8 kolorów akcentu | `ColorConfiguration` |
+| 8 kolorów akcentu + 1 gradient | `ColorConfiguration` |
 
 ---
 
@@ -200,13 +200,39 @@ edytorze — źródło zamiast slotu.)
 
 Przytrzymaj tarczę → **Dostosuj**:
 
-* **Kolor** — 8 akcentów (domyślnie *Ember*, `#FB6D27`, jak w makiecie).
+* **Kolor** — 8 płaskich akcentów (domyślnie *Ember*, `#FB6D27`, jak w
+  makiecie) + **Zachód** — jedyna opcja gradientowa (Ember → Magenta).
 * **Samochód** — 3 nadwozia wymienione wyżej (z miniaturą-podglądem).
 * **Complication** → `TEMP` — dotknij, wybierz dostawcę (domyślnie Samsung
   Weather powinien się podpiąć sam; jeśli nie, wybierz ręcznie).
 * **Complication** → `ENERGIA` — dotknij, wybierz „Energy Score” **tylko
   jeśli** zainstalowałeś `energy-bridge-watch` (patrz wyżej). Bez tego pola
   nie ma na liście nic sensownego do wyboru i zostaje `--`.
+
+---
+
+## Gradient (Zachód)
+
+WFF v2 ma natywne gradienty (`LinearGradient`/`SweepGradient`, wewnątrz
+`Stroke`/`Fill`) — żaden dodatkowy PNG na motyw nie jest potrzebny. Każda
+opcja koloru niesie **dwa** wpisy w `colors` (dla 8 płaskich motywów to
+zwykły duplikat tego samego hexa — `[CONFIGURATION.theme.0]` i `.1` są
+wtedy identyczne, więc gradient sam się degeneruje do płaskiego koloru),
+a *Zachód* jako jedyny ma tam dwa różne odcienie. Objęte gradientem: pierścień
+minutowy (`SweepGradient` rozpięty na całej tarczy 0–360°, sekundnik
+przesuwa się tylko po nim), pasek Energy Score i pasek celu kroków
+(`LinearGradient` na `Fill`), sekundnik, oraz sylwetka auta — ta ostatnia
+bez żadnych nowych rastrów: biały PNG samochodu (ten sam co zawsze) służy
+jako `renderMode="MASK"`, przez który prześwituje gradientowy prostokąt
+narysowany pod spodem.
+
+## Bateria — sygnalizacja kolorem
+
+Ikona baterii nie idzie za motywem — sygnalizuje **poziom naładowania**
+niezależnie od wybranego koloru, żeby czytać się tak samo przy każdym z 9
+motywów: **mięta ≥50%**, **bursztyn 15–49%**, **czerwień <15%** (ten sam
+`<Condition>`/`<Compare>`/`<Default>`, teraz z dwoma progami zamiast
+jednego).
 
 ---
 

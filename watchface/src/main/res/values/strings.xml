@@ -16,6 +16,7 @@
     <string name="theme_magenta">Magenta</string>
     <string name="theme_mint">Mięta</string>
     <string name="theme_mono">Biel</string>
+    <string name="theme_sunset">Zachód</string>
 
     <!-- Descriptive only - never rendered on the watch face itself. -->
     <string name="car_porsche_911">Porsche 911 GT3</string>
