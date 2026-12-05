@@ -13,9 +13,11 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# The energy-bridge-companion module needs the proprietary Samsung Health Data SDK, which is not in the repo,
+# so CI builds the watch-side modules only.
 jobs:
   android:
-    name: Build debug APK
+    name: Build watch modules
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -30,4 +32,4 @@ jobs:
       - name: Build
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew :watchface:assembleDebug :energy-bridge-watch:assembleDebug --stacktrace
