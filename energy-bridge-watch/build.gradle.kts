@@ -22,5 +22,5 @@ android {
 
 dependencies {
     implementation("androidx.wear.watchface:watchface-complications-data-source:1.2.1")
-    implementation("com.google.android.gms:play-services-wearable:19.0.0")
+    implementation("com.google.android.gms:play-services-wearable:20.0.1")
 }
