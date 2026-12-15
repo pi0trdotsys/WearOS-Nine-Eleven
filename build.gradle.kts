@@ -3,5 +3,5 @@ plugins {
     // Only energy-bridge-companion uses this - the Samsung Health Data SDK's
     // permission/read API is coroutine-based (suspend fun), so that one
     // module needed a Kotlin source set alongside its existing Java.
-    id("org.jetbrains.kotlin.android") version "2.2.10" apply false
+    id("org.jetbrains.kotlin.android") version "2.5.0" apply false
 }
