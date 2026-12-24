@@ -10,12 +10,12 @@ Watch Face Format has no system data source for the Energy score. The available 
 
 Checked on a Galaxy Watch Ultra with `dumpsys package com.samsung.android.wear.shealth`: Samsung Health registers complications for steps, SpO2, sleep, stress, heart rate, exercise and more, **but not for the Energy score**. No other package on the watch offers it either. This is not a bug in the watch face: the provider does not exist in this software.
 
-The ENERGIA slot accepts `SHORT_TEXT`, `RANGED_VALUE`, `GOAL_PROGRESS` and `EMPTY`. If Samsung Health adds a provider one day, it will work without changes. Until then the field shows `--`, unless you install the helper app.
+The ENERGY slot accepts `SHORT_TEXT`, `RANGED_VALUE`, `GOAL_PROGRESS` and `EMPTY`. If Samsung Health adds a provider one day, it will work without changes. Until then the field shows `--`, unless you install the helper app.
 
 ## The helper apps
 
 - **`energy-bridge-watch`** (watch). `EnergyScoreComplicationService` registers a `RANGED_VALUE` provider (0–100). The numeric type matters: the 16-segment bar computes its fill only from numbers, so with plain text it would stay empty. `EnergyScoreDataListenerService` listens on the Wear OS Data Layer at `/nine-eleven/energy-score`, saves the value in `EnergyScoreStore` and asks the system to refresh the field.
-- **Typing it in by hand.** `EnergyScoreEntryActivity`, in the same app, sets the value directly on the watch with the rotating bezel, the crown or the − and + buttons. It opens from the app list or by tapping the ENERGIA field.
+- **Typing it in by hand.** `EnergyScoreEntryActivity`, in the same app, sets the value directly on the watch with the rotating bezel, the crown or the − and + buttons. It opens from the app list or by tapping the ENERGY field.
 - **`energy-bridge-companion`** (phone). One button reads the score from Samsung Health and sends it to the watch in two ways: `DataClient.putDataItem()` and `MessageClient.sendMessage()`.
 
 The `energy` slot in `watchface.xml` names this provider in `DefaultProviderPolicy`. On the tested watch the automatic selection **did not work**, so you have to pick *Energy score* once in the editor. The entry itself follows the Watch Face Format specification.
