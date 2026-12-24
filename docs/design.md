@@ -16,7 +16,7 @@ The design space is 480×480, the native resolution of the Galaxy Watch Ultra an
  y  58..138   energy score (tap to type it in)
  y 148..244   car
  y 252        line
- y 258..320   KROKI (steps, goal bar) | TEMP | BATERIA (battery, iPhone-style icon)
+ y 258..320   STEPS (steps, goal bar) | TEMP | BATTERY (battery, iPhone-style icon)
  y 340..432   24-hour clock
 ```
 

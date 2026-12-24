@@ -119,7 +119,7 @@ public class MainActivity extends Activity {
         column.addView(gradientRule(), ruleParams(d));
 
         TextView subtitle = new TextView(this);
-        subtitle.setText("ENERGY SCORE Z SAMSUNG HEALTH NA ZEGAREK");
+        subtitle.setText(R.string.subtitle);
         subtitle.setTextColor(COL_MUTED);
         subtitle.setTypeface(Typeface.MONOSPACE);
         subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
@@ -130,7 +130,7 @@ public class MainActivity extends Activity {
         column.addView(subtitle, subLp);
 
         statusText = new TextView(this);
-        statusText.setText("Gotowy do synchronizacji.");
+        statusText.setText(R.string.ready);
         statusText.setTextColor(COL_MUTED);
         statusText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
         statusText.setLineSpacing(0f, 1.25f);
@@ -141,7 +141,7 @@ public class MainActivity extends Activity {
         statusLp.topMargin = Math.round(22 * d);
         column.addView(statusText, statusLp);
 
-        TextView sync = actionButton("Pobierz i wyślij na zegarek");
+        TextView sync = actionButton(getString(R.string.sync));
         sync.setOnClickListener(v -> syncEnergyScore());
         LinearLayout.LayoutParams syncLp = matchWidth();
         syncLp.topMargin = Math.round(20 * d);
@@ -262,14 +262,11 @@ public class MainActivity extends Activity {
      * bridged to third-party listener services.
      */
     private void syncEnergyScore() {
-        setStatus("Odczyt Energy Score z Samsung Health …");
+        setStatus(getString(R.string.reading));
         SamsungEnergyScoreReader.readLatest(this, score -> runOnUiThread(() -> {
             boolean real = score != null;
             int energyScore = real ? score : fetchEnergyScoreFromSamsungHealth();
-            setStatus((real
-                    ? "Odczytano prawdziwy Energy Score: "
-                    : "Brak prawdziwego odczytu (zob. libs/README.md) — wysyłam wartość testową: ")
-                    + energyScore + "\nWysyłanie …");
+            setStatus(getString(real ? R.string.sending_real : R.string.sending_test, energyScore));
             sendViaDataClient(energyScore);
             sendViaMessageClient(energyScore);
         }));
@@ -288,11 +285,11 @@ public class MainActivity extends Activity {
         Wearable.getDataClient(this).putDataItem(request)
             .addOnSuccessListener(dataItem -> {
                 Log.d(TAG, "[DataClient] putDataItem succeeded: " + dataItem.getUri());
-                appendStatus("DataClient: wysłano (" + dataItem.getUri() + ")");
+                appendStatus(getString(R.string.data_sent, dataItem.getUri()));
             })
             .addOnFailureListener(e -> {
                 Log.e(TAG, "[DataClient] putDataItem failed", e);
-                appendStatus("DataClient: błąd — " + e.getLocalizedMessage());
+                appendStatus(getString(R.string.data_failed, e.getLocalizedMessage()));
             });
     }
 
@@ -304,26 +301,26 @@ public class MainActivity extends Activity {
             .addOnSuccessListener(nodes -> {
                 Log.d(TAG, "[MessageClient] connected nodes: " + nodes.size());
                 if (nodes.isEmpty()) {
-                    appendStatus("MessageClient: brak połączonych węzłów");
+                    appendStatus(getString(R.string.no_nodes));
                     return;
                 }
                 for (Node node : nodes) {
                     messageClient.sendMessage(node.getId(), PATH, payload)
                         .addOnSuccessListener(unused -> {
                             Log.d(TAG, "[MessageClient] sent to " + node.getDisplayName() + " (" + node.getId() + ")");
-                            appendStatus("MessageClient: wysłano do " + node.getDisplayName());
-                            Toast.makeText(MainActivity.this, "Wysłano: " + energyScore, Toast.LENGTH_SHORT).show();
+                            appendStatus(getString(R.string.message_sent, node.getDisplayName()));
+                            Toast.makeText(MainActivity.this, getString(R.string.toast_sent, energyScore), Toast.LENGTH_SHORT).show();
                         })
                         .addOnFailureListener(e -> {
                             Log.e(TAG, "[MessageClient] send to " + node.getId() + " failed", e);
-                            appendStatus("MessageClient: błąd do " + node.getDisplayName()
-                                    + " — " + e.getLocalizedMessage());
+                            appendStatus(getString(R.string.message_failed,
+                                    node.getDisplayName(), e.getLocalizedMessage()));
                         });
                 }
             })
             .addOnFailureListener(e -> {
                 Log.e(TAG, "[MessageClient] getConnectedNodes failed", e);
-                appendStatus("MessageClient: nie udało się odczytać węzłów — " + e.getLocalizedMessage());
+                appendStatus(getString(R.string.nodes_failed, e.getLocalizedMessage()));
             });
     }
 

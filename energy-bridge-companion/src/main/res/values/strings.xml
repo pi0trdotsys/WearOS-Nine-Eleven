@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Nine Eleven Energy Companion</string>
+    <string name="subtitle">ENERGY SCORE FROM SAMSUNG HEALTH ON YOUR WATCH</string>
+    <string name="ready">Ready to sync.</string>
+    <string name="sync">Read and send to the watch</string>
+    <string name="reading">Reading the Energy score from Samsung Health …</string>
+    <string name="sending_real">Read the real Energy score: %1$d\nSending …</string>
+    <string name="sending_test">No real reading (see libs/README.md) — sending a test value: %1$d\nSending …</string>
+    <string name="data_sent">DataClient: sent (%1$s)</string>
+    <string name="data_failed">DataClient: error — %1$s</string>
+    <string name="no_nodes">MessageClient: no connected nodes</string>
+    <string name="message_sent">MessageClient: sent to %1$s</string>
+    <string name="toast_sent">Sent: %1$d</string>
+    <string name="message_failed">MessageClient: error for %1$s — %2$s</string>
+    <string name="nodes_failed">MessageClient: could not read the nodes — %1$s</string>
+</resources>

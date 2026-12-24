@@ -73,20 +73,20 @@ adb install -r watchface/build/outputs/apk/debug/watchface-debug.apk
 
 ## Configuration
 
-Long-press the watch face and choose **Customize**. The names on the watch are in Polish:
+Long-press the watch face and choose **Customize**. The watch face is in Polish on a Polish watch and in English everywhere else.
 
 | Setting | What you choose |
 |---|---|
-| **Kolor** (color) | *Ember* (default), *Crimson*, *Bursztyn* (amber), *Kwas* (acid green), *Lód* (ice blue), *Magenta*, *Mięta* (mint), *Biel* (white) or the *Zachód* (Sunset) gradient |
-| **Samochód** (car) | one of the three silhouettes, with a small preview |
-| **Temperatura** (temperature) | the data provider. Samsung Weather should be set already; if not, pick it here |
+| **Color** | *Ember* (default), *Crimson*, *Amber*, *Acid*, *Ice*, *Magenta*, *Mint*, *White* or the *Sunset* gradient |
+| **Car** | one of the three silhouettes, with a small preview |
+| **Temperature** | the data provider. Samsung Weather should be set already; if not, pick it here |
 | **Energy score** | *Energy score* from the helper app described below; pick it once by hand. Without the app, leave the field empty and it shows `--` |
 
 ## Energy score
 
 Samsung Health does not share its Energy score with watch faces, and neither Watch Face Format nor the watch itself offers another way to read it. This repository therefore contains two optional helper apps:
 
-- **`energy-bridge-watch`** adds an *Energy score* provider to the watch. Tap the ENERGIA field, set the number with the bezel, the crown or the − and + buttons, and the field and its bar show it. This works without a phone.
+- **`energy-bridge-watch`** adds an *Energy score* provider to the watch. Tap the ENERGY field, set the number with the bezel, the crown or the − and + buttons, and the field and its bar show it. This works without a phone.
 - **`energy-bridge-companion`** is a phone app that reads the score from Samsung Health and sends it to the watch. On the tested devices (Galaxy Watch Ultra with a Xiaomi/POCO phone) the data **does not reach the watch**, although the phone reports success. The APK attached to releases is built without Samsung's library, so it sends only a test value.
 
 What was tested, the likely cause and how to build both apps: [docs/energy-score.md](docs/energy-score.md).
@@ -119,7 +119,6 @@ CI builds the watch face and `energy-bridge-watch`. It skips the phone app, beca
 
 Active. Checked on one watch, a Galaxy Watch Ultra with Android 16 and One UI 8 Watch, in normal and always-on mode. Known limits:
 
-- Texts on the watch face and in its editor are only in Polish.
 - The Energy score has to be typed in by hand, because the phone cannot deliver it to the watch.
 - The watch helper app is not attached to releases, so you have to build it yourself.
 

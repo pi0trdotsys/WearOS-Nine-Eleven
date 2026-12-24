@@ -171,7 +171,9 @@
                     <Text align="CENTER">
                         <Font family="ibm_plex_mono_medium" size="10"
                               color="#ff8e929a" letterSpacing="0.2">
-                            <![CDATA[ENERGIA]]>
+                            <Template><![CDATA[%s]]>
+                                <Parameter expression="label_energy" />
+                            </Template>
                         </Font>
                     </Text>
                 </PartText>
@@ -192,7 +194,9 @@
                     <Text align="CENTER">
                         <Font family="ibm_plex_mono_medium" size="10"
                               color="#ff8e929a" letterSpacing="0.2">
-                            <![CDATA[ENERGIA]]>
+                            <Template><![CDATA[%s]]>
+                                <Parameter expression="label_energy" />
+                            </Template>
                         </Font>
                     </Text>
                 </PartText>
@@ -241,7 +245,9 @@
                     <Text align="CENTER">
                         <Font family="ibm_plex_mono_medium" size="10"
                               color="#ff8e929a" letterSpacing="0.2">
-                            <![CDATA[ENERGIA]]>
+                            <Template><![CDATA[%s]]>
+                                <Parameter expression="label_energy" />
+                            </Template>
                         </Font>
                     </Text>
                 </PartText>
@@ -285,7 +291,9 @@
                     <Text align="CENTER">
                         <Font family="ibm_plex_mono_medium" size="10"
                               color="#ff8e929a" letterSpacing="0.2">
-                            <![CDATA[ENERGIA]]>
+                            <Template><![CDATA[%s]]>
+                                <Parameter expression="label_energy" />
+                            </Template>
                         </Font>
                     </Text>
                 </PartText>
@@ -506,7 +514,9 @@
                 <Text align="CENTER">
                     <Font family="ibm_plex_mono_medium" size="10"
                           color="#ff8e929a" letterSpacing="0.3">
-                        <![CDATA[KROKI]]>
+                        <Template><![CDATA[%s]]>
+                            <Parameter expression="label_steps" />
+                        </Template>
                     </Font>
                 </Text>
             </PartText>
@@ -548,7 +558,9 @@
                 <Text align="CENTER">
                     <Font family="ibm_plex_mono_medium" size="10"
                           color="#ff8e929a" letterSpacing="0.3">
-                        <![CDATA[TEMP]]>
+                        <Template><![CDATA[%s]]>
+                            <Parameter expression="label_temp" />
+                        </Template>
                     </Font>
                 </Text>
             </PartText>
@@ -558,7 +570,9 @@
                 <Text align="CENTER">
                     <Font family="ibm_plex_mono_medium" size="10"
                           color="#ff8e929a" letterSpacing="0.3">
-                        <![CDATA[BATERIA]]>
+                        <Template><![CDATA[%s]]>
+                            <Parameter expression="label_battery" />
+                        </Template>
                     </Font>
                 </Text>
             </PartText>

@@ -1,25 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="watch_face_name">Nine Eleven</string>
+    <string name="watch_face_name" translatable="false">Nine Eleven</string>
+
+    <!-- Drawn on the watch face. Keep them short: 96 px for each column. -->
+    <string name="label_energy">ENERGY</string>
+    <string name="label_steps">STEPS</string>
+    <string name="label_temp">TEMP</string>
+    <string name="label_battery">BATTERY</string>
 
     <!-- Shown in the watch face editor -->
     <string name="slot_energy">Energy score</string>
-    <string name="slot_temp">Temperatura</string>
-    <string name="cfg_theme">Kolor</string>
-    <string name="cfg_car">Samochód</string>
+    <string name="slot_temp">Temperature</string>
+    <string name="cfg_theme">Color</string>
+    <string name="cfg_car">Car</string>
 
     <string name="theme_ember">Ember</string>
     <string name="theme_crimson">Crimson</string>
-    <string name="theme_amber">Bursztyn</string>
-    <string name="theme_acid">Kwas</string>
-    <string name="theme_ice">Lód</string>
+    <string name="theme_amber">Amber</string>
+    <string name="theme_acid">Acid</string>
+    <string name="theme_ice">Ice</string>
     <string name="theme_magenta">Magenta</string>
-    <string name="theme_mint">Mięta</string>
-    <string name="theme_mono">Biel</string>
-    <string name="theme_sunset">Zachód</string>
+    <string name="theme_mint">Mint</string>
+    <string name="theme_mono">White</string>
+    <string name="theme_sunset">Sunset</string>
 
     <!-- Descriptive only - never rendered on the watch face itself. -->
-    <string name="car_porsche_911">Porsche 911 GT3</string>
-    <string name="car_g_wagen">Mercedes G-Wagon</string>
-    <string name="car_tesla_cybertruck">Tesla Cybertruck</string>
+    <string name="car_porsche_911" translatable="false">Porsche 911 GT3</string>
+    <string name="car_g_wagen" translatable="false">Mercedes G-Wagon</string>
+    <string name="car_tesla_cybertruck" translatable="false">Tesla Cybertruck</string>
 </resources>

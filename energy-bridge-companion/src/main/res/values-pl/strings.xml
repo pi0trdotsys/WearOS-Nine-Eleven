@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subtitle">ENERGY SCORE Z SAMSUNG HEALTH NA ZEGAREK</string>
+    <string name="ready">Gotowy do synchronizacji.</string>
+    <string name="sync">Pobierz i wyślij na zegarek</string>
+    <string name="reading">Odczyt Energy Score z Samsung Health …</string>
+    <string name="sending_real">Odczytano prawdziwy Energy Score: %1$d\nWysyłanie …</string>
+    <string name="sending_test">Brak prawdziwego odczytu (zob. libs/README.md) — wysyłam wartość testową: %1$d\nWysyłanie …</string>
+    <string name="data_sent">DataClient: wysłano (%1$s)</string>
+    <string name="data_failed">DataClient: błąd — %1$s</string>
+    <string name="no_nodes">MessageClient: brak połączonych węzłów</string>
+    <string name="message_sent">MessageClient: wysłano do %1$s</string>
+    <string name="toast_sent">Wysłano: %1$d</string>
+    <string name="message_failed">MessageClient: błąd do %1$s — %2$s</string>
+    <string name="nodes_failed">MessageClient: nie udało się odczytać węzłów — %1$s</string>
+</resources>

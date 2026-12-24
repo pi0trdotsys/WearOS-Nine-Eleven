@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Drawn on the watch face. Keep them short: 96 px for each column. -->
+    <string name="label_energy">ENERGIA</string>
+    <string name="label_steps">KROKI</string>
+    <string name="label_temp">TEMP</string>
+    <string name="label_battery">BATERIA</string>
+
+    <!-- Shown in the watch face editor -->
+    <string name="slot_energy">Energy score</string>
+    <string name="slot_temp">Temperatura</string>
+    <string name="cfg_theme">Kolor</string>
+    <string name="cfg_car">Samochód</string>
+
+    <string name="theme_ember">Ember</string>
+    <string name="theme_crimson">Crimson</string>
+    <string name="theme_amber">Bursztyn</string>
+    <string name="theme_acid">Kwas</string>
+    <string name="theme_ice">Lód</string>
+    <string name="theme_magenta">Magenta</string>
+    <string name="theme_mint">Mięta</string>
+    <string name="theme_mono">Biel</string>
+    <string name="theme_sunset">Zachód</string>
+</resources>

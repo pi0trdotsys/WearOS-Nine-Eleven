@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="watchface/src/main/res/drawable-nodpi/preview.png" width="128" alt="">
+<img src="watchface/src/main/res/drawable-pl-nodpi/preview.png" width="128" alt="">
 
 # Nine Eleven
 
@@ -23,7 +23,7 @@ Wygląd pochodzi z makiet w repozytorium [WearOS-Nine-Eleven-Mockups](https://gi
 
 ## Zrzuty ekranu
 
-![Tarcza z pomarańczowym Porsche, niebieską Klasą G i zielonym Cybertruckiem oraz przygaszony tryb always-on](docs/readme_banner.png)
+![Tarcza z pomarańczowym Porsche, niebieską Klasą G i zielonym Cybertruckiem oraz przygaszony tryb always-on](docs/readme_banner.pl.png)
 
 *Trzy samochody w trzech z dziewięciu motywów kolorystycznych, a po prawej tryb always-on. Obrazy rysuje skrypt projektu ([tools/gen_art.py](tools/gen_art.py)), nie są to zdjęcia zegarka. Na zegarku ikona baterii ma też kolor zależny od poziomu naładowania.*
 
@@ -119,7 +119,6 @@ CI buduje tarczę i `energy-bridge-watch`. Pomija aplikację na telefon, bo ta w
 
 Projekt aktywny. Sprawdzony na jednym zegarku, Galaxy Watch Ultra z Androidem 16 i One UI 8 Watch, w zwykłym trybie i w always-on. Znane ograniczenia:
 
-- Napisy na tarczy i w jej edytorze są tylko po polsku.
 - Energy score trzeba wpisywać ręcznie, bo telefon nie potrafi dostarczyć go do zegarka.
 - Aplikacja pomocnicza na zegarek nie jest dołączona do wydań, więc trzeba ją zbudować samodzielnie.
 

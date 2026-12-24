@@ -335,7 +335,15 @@ def stamp(base, fn):
     base.alpha_composite(layer)
 
 
-def render_preview(car_id="porsche_911", accent=ACCENT, ambient=False):
+# The labels drawn on the preview, the same as in watchface/src/main/res/values*/strings.xml.
+LABELS = {
+    "en": ("ENERGY", "STEPS", "BATTERY"),
+    "pl": ("ENERGIA", "KROKI", "BATERIA"),
+}
+
+
+def render_preview(car_id="porsche_911", accent=ACCENT, ambient=False, lang="en"):
+    energy_label, steps_label, battery_label = LABELS[lang]
     img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 255)) if ambient else render_backdrop().convert("RGBA")
     d = ImageDraw.Draw(img, "RGBA")
 
@@ -360,7 +368,7 @@ def render_preview(car_id="porsche_911", accent=ACCENT, ambient=False):
         img.alpha_composite(render_tick_ring(ambient=True))
         img.alpha_composite(tint(render_car(car, outline_only=True), accent), (bx, by))
 
-        tracked(240, ENERGY_LABEL_Y, "ENERGIA", f_mono, INK_MUTED + (150,), 4.2)
+        tracked(240, ENERGY_LABEL_Y, energy_label, f_mono, INK_MUTED + (150,), 4.2)
         d.text((240, ENERGY_VALUE_Y), "84", font=f_energy, fill=INK + (204,), anchor="mt")
 
         stamp(img, lambda dd: dd.text((240, TIME_TOP_AMBIENT), "88:88", font=f_time,
@@ -375,7 +383,7 @@ def render_preview(car_id="porsche_911", accent=ACCENT, ambient=False):
                px(CENTER + (R_OUTER - 1)) / S, px(CENTER + (R_OUTER - 1)) / S],
               -90, -90 + sweep_deg, fill=accent + (230,), width=2)
 
-        tracked(240, ENERGY_LABEL_Y, "ENERGIA", f_mono, INK_MUTED + (255,), 4.2)
+        tracked(240, ENERGY_LABEL_Y, energy_label, f_mono, INK_MUTED + (255,), 4.2)
         d.text((240, ENERGY_VALUE_Y), "84", font=f_energy, fill=accent + (255,), anchor="mt")
 
         # Energy chip bar - only rendered by RANGED_VALUE / GOAL_PROGRESS
@@ -393,8 +401,8 @@ def render_preview(car_id="porsche_911", accent=ACCENT, ambient=False):
             d.line([(sx, METRIC_LABEL_Y), (sx, METRIC_LABEL_Y + 62)],
                    fill=(255, 255, 255, 20), width=1)
 
-        # KROKI - enlarged, with a goal-progress bar underneath.
-        tracked(144, METRIC_LABEL_Y, "KROKI", f_mono, INK_MUTED + (255,), 3.0)
+        # STEPS - enlarged, with a goal-progress bar underneath.
+        tracked(144, METRIC_LABEL_Y, steps_label, f_mono, INK_MUTED + (255,), 3.0)
         d.text((144, METRIC_VALUE_Y), "8432", font=f_metric, fill=INK + (255,), anchor="mt")
         draw_progress_bar(d, 98, STEPS_BAR_Y, 92, 6, 0.62, accent)
 
@@ -407,8 +415,8 @@ def render_preview(car_id="porsche_911", accent=ACCENT, ambient=False):
         d.text((x0 + wv + 1, METRIC_VALUE_Y + 8), "°", font=f_mono,
                fill=INK_MUTED + (255,), anchor="lt")
 
-        # BATERIA - iPhone-style icon with the number inside.
-        tracked(336, METRIC_LABEL_Y, "BATERIA", f_mono, INK_MUTED + (255,), 3.0)
+        # BATTERY - iPhone-style icon with the number inside.
+        tracked(336, METRIC_LABEL_Y, battery_label, f_mono, INK_MUTED + (255,), 3.0)
         draw_battery_icon(d, 304, 272, 64, 34, 0.86, f_battery, low=False)
 
         # Matching seconds hand - the XML rotates this capsule by [SECOND] * 6.
@@ -454,6 +462,9 @@ def main():
         render_car_icon(car).save(os.path.join(OUT, f"car_{car.id}_icon.png"))
 
     render_preview().save(os.path.join(OUT, "preview.png"))
+    out_pl = os.path.join(RES, "drawable-pl-nodpi")
+    os.makedirs(out_pl, exist_ok=True)
+    render_preview(lang="pl").save(os.path.join(out_pl, "preview.png"))
 
     contact_sheet().save(os.path.join(scratch, "cars_sheet.png"))
     render_preview().save(os.path.join(scratch, "preview_check.png"))

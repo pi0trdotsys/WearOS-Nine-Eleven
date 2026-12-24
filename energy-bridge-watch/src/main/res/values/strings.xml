@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Nine Eleven Energy</string>
+    <string name="app_name" translatable="false">Nine Eleven Energy</string>
     <string name="energy_score_label">Energy score</string>
-    <string name="save">Zapisz</string>
+    <string name="save">Save</string>
 </resources>
